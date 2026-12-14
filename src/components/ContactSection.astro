@@ -1,0 +1,129 @@
+---
+import { siteConfig } from '../data/portfolio';
+---
+
+<section class="section section--bordered" id="contact" aria-labelledby="contact-heading">
+  <div class="container container--narrow contact-inner reveal">
+    <p class="eyebrow">{siteConfig.contactSection.eyebrow}</p>
+    <h2 class="contact-heading" id="contact-heading">{siteConfig.contactSection.heading}</h2>
+    <p class="contact-sub">{siteConfig.contactSection.subheadline}</p>
+
+    <div class="contact-actions">
+      <a href={`mailto:${siteConfig.email}`} class="pill-btn pill-btn--primary">
+        {siteConfig.contactSection.primaryCta}
+      </a>
+      <button
+        type="button"
+        class="pill-btn pill-btn--secondary"
+        id="copy-email-btn"
+        data-email={siteConfig.email}
+      >
+        <span id="copy-email-label">Copy {siteConfig.email}</span>
+      </button>
+    </div>
+
+    {
+      siteConfig.socials.length > 0 && (
+        <div class="contact-socials" aria-label="Social profiles">
+          {siteConfig.socials.map((social, idx) => (
+            <>
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-arrow social-link"
+              >
+                {social.label} <span class="chevron" aria-hidden="true">&rsaquo;</span>
+              </a>
+              {idx < siteConfig.socials.length - 1 && (
+                <span class="sep" aria-hidden="true">
+                  /
+                </span>
+              )}
+            </>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  function initCopyEmail() {
+    const btn = document.getElementById('copy-email-btn');
+    const label = document.getElementById('copy-email-label');
+    if (!btn || !label || btn.dataset.bound) return;
+
+    btn.dataset.bound = 'true';
+    const email = btn.dataset.email || '';
+    const originalText = label.textContent || '';
+    let resetTimer: number | undefined;
+
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+        label.textContent = 'Copied to clipboard';
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          label.textContent = originalText;
+        }, 2200);
+      } catch {
+        window.location.href = `mailto:${email}`;
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCopyEmail);
+</script>
+
+<style>
+  .contact-inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .contact-heading {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 52px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.032em;
+    color: var(--text-primary);
+  }
+
+  .contact-sub {
+    margin: 18px 0 0;
+    max-width: 520px;
+    font-size: 18px;
+    line-height: 1.48;
+    color: var(--text-secondary);
+  }
+
+  .contact-actions {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .contact-socials {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .social-link {
+    font-size: 15px;
+  }
+
+  .sep {
+    color: var(--border-strong);
+    font-size: 13px;
+  }
+</style>

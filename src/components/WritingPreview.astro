@@ -1,0 +1,167 @@
+---
+import { siteConfig } from '../data/portfolio';
+import { estimateReadingTime, formatPostDate, getPublishedPosts } from '../utils/blog';
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+---
+
+{
+  posts.length > 0 && (
+    <section class="section" id="writing" aria-labelledby="writing-heading">
+      <div class="container">
+        <div class="writing-header reveal">
+          <div>
+            <p class="eyebrow">{siteConfig.blogSection.eyebrow}</p>
+            <h2 class="section-heading" id="writing-heading">
+              {siteConfig.blogSection.homeHeading}
+            </h2>
+            <p class="section-sub">{siteConfig.blogSection.homeSubheadline}</p>
+          </div>
+
+          <a href="/blog" class="link-arrow all-posts-link">
+            View all posts <span class="chevron" aria-hidden="true">&rsaquo;</span>
+          </a>
+        </div>
+
+        <div class="post-list">
+          {posts.map((post) => (
+            <article class="post-row reveal">
+              <a href={`/blog/${post.id}`} class="post-link">
+                <div class="post-meta-col">
+                  <time datetime={post.data.publishedAt.toISOString()} class="post-date">
+                    {formatPostDate(post.data.publishedAt)}
+                  </time>
+                  <span class="post-read-time">{estimateReadingTime(post.body)}</span>
+                </div>
+
+                <div class="post-main-col">
+                  <span class="post-category">{post.data.category}</span>
+                  <h3 class="post-title" transition:name={`blog-title-${post.id}`}>
+                    {post.data.title}
+                  </h3>
+                  <p class="post-desc">{post.data.description}</p>
+                  <span class="link-arrow post-cta">
+                    Read article <span class="chevron" aria-hidden="true">&rsaquo;</span>
+                  </span>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .writing-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    margin-bottom: 40px;
+  }
+
+  .all-posts-link {
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .post-list {
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .post-row {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .post-link {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 14px 40px;
+    padding-block: 30px;
+    transition: opacity 0.2s var(--ease-apple);
+  }
+
+  .post-link:hover .post-title {
+    color: var(--accent-text);
+  }
+
+  .post-link:hover .chevron {
+    transform: translateX(3px);
+  }
+
+  .post-meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 4px;
+  }
+
+  .post-date {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-read-time {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .post-main-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .post-category {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    margin-bottom: 8px;
+  }
+
+  .post-title {
+    margin: 0;
+    font-size: clamp(20px, 2.4vw, 24px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.022em;
+    color: var(--text-primary);
+    transition: color 0.2s var(--ease-apple);
+  }
+
+  .post-desc {
+    margin: 10px 0 0;
+    max-width: 640px;
+    font-size: 16px;
+    line-height: 1.54;
+    color: var(--text-secondary);
+  }
+
+  .post-cta {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 700px) {
+    .post-link {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding-block: 24px;
+    }
+
+    .post-meta-col {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      padding-top: 0;
+    }
+  }
+</style>

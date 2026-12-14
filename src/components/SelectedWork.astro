@@ -1,0 +1,236 @@
+---
+import { projects, siteConfig } from '../data/portfolio';
+import ProjectVisual from './ProjectVisual.astro';
+
+const featured = projects.find((p) => p.featured) ?? projects[0];
+const others = projects.filter((p) => p.slug !== featured.slug);
+---
+
+<section class="section" id="case-studies" aria-labelledby="case-studies-heading">
+  <div class="container">
+    <div class="section-header reveal">
+      <p class="eyebrow">{siteConfig.workSection.eyebrow}</p>
+      <h2 class="section-heading" id="case-studies-heading">{siteConfig.workSection.heading}</h2>
+      <p class="section-sub">{siteConfig.workSection.subheadline}</p>
+    </div>
+
+    <article class="bento-featured reveal">
+      <a href={`/work/${featured.slug}`} class="featured-link">
+        <div class="featured-copy">
+          <div class="card-meta">
+            <span class="card-eyebrow">{featured.eyebrow}</span>
+            <span class="card-year">{featured.year}</span>
+          </div>
+          <h3 class="featured-title" transition:name={`title-${featured.slug}`}>
+            {featured.title}
+          </h3>
+          <p class="featured-summary">{featured.summary}</p>
+          <div class="tag-row">
+            {featured.stack.map((tech) => <span class="tag">{tech}</span>)}
+          </div>
+          <span class="link-arrow card-cta">
+            Read case study <span class="chevron" aria-hidden="true">&rsaquo;</span>
+          </span>
+        </div>
+
+        <div class="featured-visual" transition:name={`visual-${featured.slug}`}>
+          <ProjectVisual type={featured.visualType} theme={featured.visualTheme} />
+        </div>
+      </a>
+    </article>
+
+    <div class="bento-grid">
+      {
+        others.map((project) => (
+          <article class="bento-card reveal">
+            <a href={`/work/${project.slug}`} class="card-link">
+              <div class="card-visual" transition:name={`visual-${project.slug}`}>
+                <ProjectVisual type={project.visualType} theme={project.visualTheme} compact />
+              </div>
+
+              <div class="card-body">
+                <div class="card-meta">
+                  <span class="card-eyebrow">{project.eyebrow}</span>
+                  <span class="card-year">{project.year}</span>
+                </div>
+                <h3 class="card-title" transition:name={`title-${project.slug}`}>
+                  {project.title}
+                </h3>
+                <p class="card-summary">{project.tagline}</p>
+                <span class="link-arrow card-cta">
+                  View details <span class="chevron" aria-hidden="true">&rsaquo;</span>
+                </span>
+              </div>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-header {
+    margin-bottom: 44px;
+  }
+
+  .bento-featured {
+    border-radius: var(--radius-card);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo),
+      border-color 0.35s var(--ease-apple);
+    overflow: hidden;
+  }
+
+  .bento-featured:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-strong);
+  }
+
+  .featured-link {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 32px;
+    padding: clamp(24px, 4vw, 40px);
+    align-items: center;
+  }
+
+  .featured-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .card-meta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .card-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .card-year {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .featured-title {
+    margin: 0;
+    font-size: clamp(28px, 3.2vw, 36px);
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.12;
+    color: var(--text-primary);
+  }
+
+  .featured-summary {
+    margin: 14px 0 0;
+    font-size: 16px;
+    line-height: 1.52;
+    color: var(--text-secondary);
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .tag {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pill-muted);
+    color: var(--text-secondary);
+  }
+
+  .card-cta {
+    margin-top: 22px;
+    font-size: 15px;
+  }
+
+  .bento-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .bento-card {
+    border-radius: var(--radius-card);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo),
+      border-color 0.35s var(--ease-apple);
+    overflow: hidden;
+  }
+
+  .bento-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-strong);
+  }
+
+  .card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 18px;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 20px 6px 6px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.18;
+    color: var(--text-primary);
+  }
+
+  .card-summary {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.48;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  @media (max-width: 960px) {
+    .featured-link {
+      grid-template-columns: 1fr;
+    }
+
+    .bento-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .bento-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

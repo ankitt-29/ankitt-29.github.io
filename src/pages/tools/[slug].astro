@@ -1,0 +1,404 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { communityTools, siteConfig } from '../../data/portfolio';
+
+export function getStaticPaths() {
+  return communityTools.map((tool, index) => ({
+    params: { slug: tool.slug },
+    props: {
+      tool,
+      nextTool: communityTools.length > 1 ? communityTools[(index + 1) % communityTools.length] : null
+    }
+  }));
+}
+
+const { tool, nextTool } = Astro.props;
+const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
+const pageUrl = `${baseUrl}/tools/${tool.slug}`;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: baseUrl
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Tools',
+      item: `${baseUrl}/tools`
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: tool.name,
+      item: pageUrl
+    }
+  ]
+};
+
+const softwareSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: tool.schemaName ?? tool.name,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: tool.operatingSystem ?? 'Cross-platform',
+  description: tool.schemaDescription ?? tool.summary,
+  url: pageUrl,
+  author: {
+    '@type': 'Person',
+    name: siteConfig.fullName,
+    url: baseUrl
+  }
+};
+
+if (tool.softwareVersion) {
+  softwareSchema.softwareVersion = tool.softwareVersion;
+}
+if (tool.datePublished) {
+  softwareSchema.datePublished = tool.datePublished;
+}
+if (tool.schemaKeywords) {
+  softwareSchema.keywords = tool.schemaKeywords;
+}
+if (tool.codeRepository) {
+  softwareSchema.codeRepository = tool.codeRepository;
+}
+if (tool.isFree) {
+  softwareSchema.offers = {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD'
+  };
+}
+---
+
+<BaseLayout
+  title={tool.seoTitle ?? `${tool.title} | ${siteConfig.fullName}`}
+  description={tool.seoDescription ?? tool.summary}
+  keywords={tool.keywords}
+  structuredData={[breadcrumbSchema, softwareSchema]}
+>
+  <article class="tool-detail">
+    <div class="container container--narrow">
+      <nav class="back-row" aria-label="Breadcrumb">
+        <a href="/tools" class="back-link">
+          <span aria-hidden="true">&lsaquo;</span> All tools
+        </a>
+      </nav>
+
+      <header class="td-header">
+        <div class="td-meta">
+          <span class="td-eyebrow">{tool.eyebrow}</span>
+          <span class="td-date">{tool.publishedAt}</span>
+        </div>
+
+        <h1 class="td-title" transition:name={`tool-title-${tool.slug}`}>
+          {tool.title}
+        </h1>
+
+        <p class="td-summary">{tool.summary}</p>
+
+        <div class="td-command-bar">
+          <code class="td-command">{tool.command}</code>
+          <button
+            type="button"
+            class="copy-cmd-btn"
+            data-copy-cmd={tool.command}
+            aria-label={`Copy command ${tool.command}`}
+          >
+            Copy
+          </button>
+        </div>
+
+        <div class="td-links">
+          {
+            tool.links.map((link) => (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={link.primary ? 'pill-btn pill-btn--primary' : 'pill-btn pill-btn--secondary'}
+              >
+                {link.label}
+              </a>
+            ))
+          }
+        </div>
+      </header>
+
+      <div class="td-sections">
+        {
+          tool.sections.map((section) => (
+            <section class="td-block">
+              <h2>{section.label}</h2>
+              <p>{section.text}</p>
+              {section.bullets && section.bullets.length > 0 && (
+                <ul class="td-bullets">
+                  {section.bullets.map((item) => (
+                    <li>
+                      <strong>{item.title}:</strong> {item.detail}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))
+        }
+      </div>
+
+      {
+        tool.tags.length > 0 && (
+          <div class="td-tags">
+            {tool.tags.map((tag) => (
+              <span class="td-tag">{tag}</span>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        nextTool && (
+          <div class="next-tool">
+            <span class="eyebrow">Next Tool</span>
+            <a href={`/tools/${nextTool.slug}`} class="next-link">
+              <span class="next-title">{nextTool.title}</span>
+              <span class="link-arrow">
+                View details <span class="chevron" aria-hidden="true">&rsaquo;</span>
+              </span>
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  function initToolDetailCopy() {
+    document.querySelectorAll<HTMLButtonElement>('.copy-cmd-btn').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+
+      const cmd = btn.dataset.copyCmd || '';
+      let timer: number | undefined;
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = 'Copied';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            btn.textContent = 'Copy';
+          }, 1800);
+        } catch {
+          btn.textContent = 'Copy';
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initToolDetailCopy);
+</script>
+
+<style>
+  .tool-detail {
+    padding-block: 36px clamp(72px, 10vw, 128px);
+  }
+
+  .back-row {
+    margin-bottom: 32px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color 0.2s var(--ease-apple);
+  }
+
+  .back-link:hover {
+    color: var(--text-primary);
+  }
+
+  .td-header {
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .td-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+  }
+
+  .td-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .td-date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .td-title {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 50px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.032em;
+    color: var(--text-primary);
+  }
+
+  .td-summary {
+    margin: 18px 0 0;
+    font-size: clamp(18px, 2.1vw, 21px);
+    line-height: 1.44;
+    color: var(--text-secondary);
+  }
+
+  .td-command-bar {
+    margin-top: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    padding: 9px 11px 9px 16px;
+    border-radius: 12px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .td-command {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--text-primary);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .copy-cmd-btn {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s var(--ease-apple), border-color 0.2s var(--ease-apple);
+  }
+
+  .copy-cmd-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .td-links {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .td-sections {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .td-block h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    color: var(--text-primary);
+  }
+
+  .td-block p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.62;
+    color: var(--text-secondary);
+  }
+
+  .td-bullets {
+    margin: 16px 0 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 16px;
+    line-height: 1.58;
+    color: var(--text-secondary);
+  }
+
+  .td-bullets strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .td-tags {
+    margin-top: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .td-tag {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pill-muted);
+    color: var(--text-secondary);
+  }
+
+  .next-tool {
+    margin-top: 64px;
+    padding-top: 36px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .next-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 24px 28px;
+    border-radius: var(--radius-card-sm);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-hairline);
+    transition: transform 0.28s var(--ease-out-expo), border-color 0.25s var(--ease-apple);
+  }
+
+  .next-link:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+
+  .next-title {
+    font-size: clamp(19px, 2.4vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    color: var(--text-primary);
+  }
+</style>

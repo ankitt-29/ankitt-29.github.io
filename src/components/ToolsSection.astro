@@ -1,0 +1,165 @@
+---
+import { communityTools, siteConfig } from '../data/portfolio';
+---
+
+<section class="section section--tinted" id="work" aria-labelledby="work-heading">
+  <div class="container">
+    <div class="section-header-row reveal">
+      <div>
+        <p class="eyebrow">{siteConfig.toolsSection.eyebrow}</p>
+        <h2 class="section-heading" id="work-heading">{siteConfig.toolsSection.heading}</h2>
+        <p class="section-sub">{siteConfig.toolsSection.subheadline}</p>
+      </div>
+
+      <a href="/tools" class="link-arrow all-tools-link">
+        View all tools <span class="chevron" aria-hidden="true">&rsaquo;</span>
+      </a>
+    </div>
+
+    <div class="tools-grid">
+      {
+        communityTools.map((tool) => {
+          const shortType = tool.eyebrow.split('·')[0].trim();
+          const shortDate = tool.publishedAt.split('·')[0].trim();
+          return (
+            <article class="tool-card reveal">
+              <a href={`/tools/${tool.slug}`} class="tool-card-link">
+                <div class="tool-meta">
+                  <span class="tool-eyebrow">{shortType}</span>
+                  <span class="tool-date">{shortDate}</span>
+                </div>
+
+                <h3 class="tool-title" transition:name={`tool-title-${tool.slug}`}>
+                  {tool.title}
+                </h3>
+
+                <p class="tool-summary">{tool.summary}</p>
+
+                <span class="link-arrow tool-detail-link">
+                  View details <span class="chevron" aria-hidden="true">&rsaquo;</span>
+                </span>
+              </a>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    margin-bottom: 40px;
+  }
+
+  .all-tools-link {
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .tool-card {
+    border-radius: var(--radius-card);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo),
+      border-color 0.35s var(--ease-apple);
+  }
+
+  .tool-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-strong);
+  }
+
+  .tool-card-link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 26px;
+  }
+
+  .tool-card-link:hover .tool-title {
+    color: var(--accent-text);
+  }
+
+  .tool-card-link:hover .chevron {
+    transform: translateX(3px);
+  }
+
+  .tool-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .tool-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
+
+  .tool-date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+
+  .tool-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.022em;
+    color: var(--text-primary);
+    transition: color 0.2s var(--ease-apple);
+  }
+
+  .tool-summary {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.54;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .tool-detail-link {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-hairline);
+    font-size: 15px;
+  }
+
+  @media (max-width: 960px) {
+    .tools-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .tools-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tool-card-link {
+      padding: 22px;
+    }
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/portfolio';
+---
+
+<BaseLayout
+  title={`Page not found | ${siteConfig.fullName}`}
+  description="The page you were looking for could not be found."
+  noindex={true}
+>
+  <section class="not-found" aria-labelledby="not-found-heading">
+    <div class="container container--narrow nf-inner">
+      <p class="eyebrow">404</p>
+      <h1 class="nf-heading" id="not-found-heading">Nothing at this address.</h1>
+      <p class="nf-body">
+        The link may have moved or the URL might have a typo. Head back to the start and everything
+        else is right where it should be.
+      </p>
+      <div class="nf-actions">
+        <a href="/" class="pill-btn pill-btn--primary">Back to home</a>
+        <a href="/#work" class="link-arrow">
+          See my work <span class="chevron" aria-hidden="true">&rsaquo;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(96px, 15vw, 180px);
+    text-align: center;
+  }
+
+  .nf-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nf-heading {
+    margin: 0;
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.034em;
+    color: var(--text-primary);
+  }
+
+  .nf-body {
+    margin: 18px 0 0;
+    max-width: 480px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .nf-actions {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px 28px;
+  }
+</style>

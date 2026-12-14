@@ -1,0 +1,487 @@
+---
+import type { Project } from '../data/portfolio';
+
+interface Props {
+  type: Project['visualType'];
+  theme: Project['visualTheme'];
+  compact?: boolean;
+  label?: string;
+}
+
+const { type, theme, compact = false, label } = Astro.props;
+---
+
+<div
+  class={`visual-stage visual-stage--${theme} ${compact ? 'visual-stage--compact' : ''}`}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {
+    type === 'workspace' && (
+      <div class="window-frame">
+        <div class="window-bar">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <div class="window-body workspace-layout">
+          <aside class="ws-sidebar">
+            <div class="ws-pill ws-pill--active"></div>
+            <div class="ws-pill"></div>
+            <div class="ws-pill ws-pill--short"></div>
+            <div class="ws-pill"></div>
+          </aside>
+          <div class="ws-editor">
+            <div class="ws-h1"></div>
+            <div class="ws-line"></div>
+            <div class="ws-line ws-line--med"></div>
+            <div class="ws-card-inline">
+              <span class="ws-block"></span>
+              <span class="ws-accent-dot"></span>
+            </div>
+            <div class="ws-line ws-line--short"></div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    type === 'telemetry' && (
+      <div class="window-frame">
+        <div class="window-bar">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <div class="window-body telemetry-layout">
+          <div class="tel-header">
+            <div class="tel-bars">
+              <span class="tel-bar-lg"></span>
+              <span class="tel-bar-sm"></span>
+            </div>
+            <span class="tel-status-pill"></span>
+          </div>
+          <svg class="tel-wave" viewBox="0 0 280 76" fill="none" aria-hidden="true">
+            <path
+              d="M0 58 C 35 56, 55 24, 90 30 C 125 36, 145 14, 180 22 C 215 30, 240 12, 280 18"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+            <circle cx="180" cy="22" r="4" fill="currentColor" />
+          </svg>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    type === 'design-system' && (
+      <div class="tokens-stage">
+        <div class="token-card token-card--front">
+          <div class="token-swatch-row">
+            <span class="swatch swatch--1"></span>
+            <span class="swatch swatch--2"></span>
+            <span class="swatch swatch--3"></span>
+          </div>
+          <div class="token-meta">
+            <span class="token-aa">Aa</span>
+            <span class="token-line"></span>
+          </div>
+        </div>
+        <div class="token-card token-card--back">
+          <div class="token-toggle-row">
+            <span class="mini-pill"></span>
+            <span class="mini-switch">
+              <span class="mini-knob"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    type === 'audio' && (
+      <div class="audio-stage">
+        <div class="dial-ring">
+          <div class="dial-ring-inner">
+            <span class="dial-core"></span>
+          </div>
+        </div>
+        <div class="eq-bars">
+          <span style="height: 36%"></span>
+          <span style="height: 68%"></span>
+          <span style="height: 100%"></span>
+          <span style="height: 54%"></span>
+          <span style="height: 82%"></span>
+          <span style="height: 42%"></span>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .visual-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 270px;
+    border-radius: var(--radius-card-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .visual-stage--compact {
+    min-height: 215px;
+    padding: 20px;
+  }
+
+  .visual-stage--indigo {
+    background: radial-gradient(circle at 20% 15%, rgba(0, 113, 227, 0.14), transparent 55%),
+      linear-gradient(145deg, rgba(0, 113, 227, 0.05), rgba(88, 86, 214, 0.08));
+  }
+
+  .visual-stage--emerald {
+    background: radial-gradient(circle at 80% 15%, rgba(52, 199, 89, 0.15), transparent 55%),
+      linear-gradient(145deg, rgba(52, 199, 89, 0.04), rgba(0, 199, 190, 0.08));
+  }
+
+  .visual-stage--slate {
+    background: radial-gradient(circle at 75% 25%, rgba(142, 142, 147, 0.16), transparent 55%),
+      linear-gradient(145deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06));
+  }
+
+  .visual-stage--amber {
+    background: radial-gradient(circle at 30% 20%, rgba(255, 159, 10, 0.16), transparent 55%),
+      linear-gradient(145deg, rgba(255, 159, 10, 0.04), rgba(255, 69, 58, 0.06));
+  }
+
+  .window-frame {
+    width: 100%;
+    max-width: 390px;
+    border-radius: 14px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  .window-bar {
+    height: 30px;
+    padding-inline: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--border-hairline);
+    background-color: var(--bg-secondary);
+  }
+
+  .window-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--border-strong);
+  }
+
+  .window-body {
+    padding: 16px;
+  }
+
+  .workspace-layout {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 14px;
+  }
+
+  .ws-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 10px;
+    border-right: 1px solid var(--border-hairline);
+  }
+
+  .ws-pill {
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--bg-pill-muted);
+  }
+
+  .ws-pill--active {
+    background-color: var(--accent);
+    opacity: 0.75;
+  }
+
+  .ws-pill--short {
+    width: 65%;
+  }
+
+  .ws-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .ws-h1 {
+    width: 62%;
+    height: 12px;
+    border-radius: 4px;
+    background-color: var(--text-primary);
+    opacity: 0.85;
+  }
+
+  .ws-line {
+    width: 100%;
+    height: 7px;
+    border-radius: 4px;
+    background-color: var(--bg-pill-muted);
+  }
+
+  .ws-line--med {
+    width: 84%;
+  }
+
+  .ws-line--short {
+    width: 55%;
+  }
+
+  .ws-card-inline {
+    margin-block: 4px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ws-block {
+    width: 44%;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--accent);
+    opacity: 0.65;
+  }
+
+  .ws-accent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--border-strong);
+  }
+
+  .telemetry-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tel-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 48%;
+  }
+
+  .tel-bar-lg {
+    width: 88%;
+    height: 12px;
+    border-radius: 4px;
+    background-color: var(--text-primary);
+    opacity: 0.8;
+  }
+
+  .tel-bar-sm {
+    width: 58%;
+    height: 7px;
+    border-radius: 4px;
+    background-color: var(--bg-pill-muted);
+  }
+
+  .tel-status-pill {
+    width: 46px;
+    height: 18px;
+    border-radius: 980px;
+    background: rgba(52, 199, 89, 0.2);
+  }
+
+  .tel-wave {
+    width: 100%;
+    height: 60px;
+    color: #34c759;
+  }
+
+  .tokens-stage {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    height: 155px;
+  }
+
+  .token-card {
+    position: absolute;
+    border-radius: 14px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.08);
+    padding: 14px 16px;
+  }
+
+  .token-card--back {
+    right: 0;
+    bottom: 0;
+    width: 78%;
+    z-index: 1;
+  }
+
+  .token-card--front {
+    left: 0;
+    top: 0;
+    width: 82%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .token-swatch-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .swatch--1 {
+    background-color: var(--text-primary);
+  }
+
+  .swatch--2 {
+    background-color: var(--accent);
+  }
+
+  .swatch--3 {
+    background-color: var(--bg-secondary);
+  }
+
+  .token-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .token-aa {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+  }
+
+  .token-line {
+    width: 52%;
+    height: 7px;
+    border-radius: 4px;
+    background-color: var(--bg-pill-muted);
+  }
+
+  .token-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mini-pill {
+    width: 52px;
+    height: 20px;
+    border-radius: 980px;
+    background-color: var(--accent);
+  }
+
+  .mini-switch {
+    width: 34px;
+    height: 20px;
+    border-radius: 980px;
+    background-color: #34c759;
+    padding: 2px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .mini-knob {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #ffffff;
+  }
+
+  .audio-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .dial-ring {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: conic-gradient(#ff9f0a 0deg 250deg, var(--border-hairline) 250deg 360deg);
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dial-ring-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: var(--bg-elevated);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dial-core {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: #ff9f0a;
+    opacity: 0.85;
+  }
+
+  .eq-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 52px;
+  }
+
+  .eq-bars span {
+    width: 5px;
+    border-radius: 3px;
+    background-color: #ff9f0a;
+    opacity: 0.82;
+  }
+</style>

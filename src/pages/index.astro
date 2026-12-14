@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ToolsSection from '../components/ToolsSection.astro';
+import WritingPreview from '../components/WritingPreview.astro';
+import SelectedWork from '../components/SelectedWork.astro';
+import AboutCraft from '../components/AboutCraft.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { projects, siteConfig } from '../data/portfolio';
+
+const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
+
+const personSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: siteConfig.fullName,
+  url: baseUrl,
+  jobTitle: siteConfig.role,
+  worksFor: {
+    '@type': 'Organization',
+    name: siteConfig.company
+  }
+};
+
+if (siteConfig.socials.length > 0) {
+  personSchema.sameAs = siteConfig.socials.map((s) => s.href);
+}
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: `${siteConfig.fullName} | Portfolio`,
+  url: baseUrl,
+  description: siteConfig.seo.description
+};
+---
+
+<BaseLayout
+  title={siteConfig.seo.title}
+  description={siteConfig.seo.description}
+  structuredData={[websiteSchema, personSchema]}
+>
+  <Hero />
+  <ToolsSection />
+  <WritingPreview />
+  {projects.length > 0 && <SelectedWork />}
+  <AboutCraft />
+  <ExperienceList />
+  <ContactSection />
+</BaseLayout>

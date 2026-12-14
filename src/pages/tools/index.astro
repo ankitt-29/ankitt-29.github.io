@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { communityTools, siteConfig } from '../../data/portfolio';
+
+const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `Tools | ${siteConfig.fullName}`,
+  description: siteConfig.toolsSection.subheadline,
+  url: `${baseUrl}/tools`
+};
+---
+
+<BaseLayout
+  title={`Tools | ${siteConfig.fullName}`}
+  description={siteConfig.toolsSection.subheadline}
+  structuredData={collectionSchema}
+>
+  <section class="tools-index">
+    <div class="container">
+      <header class="tools-header">
+        <p class="eyebrow">Tools</p>
+        <h1 class="tools-heading">{siteConfig.toolsSection.heading}</h1>
+        <p class="section-sub">{siteConfig.toolsSection.subheadline}</p>
+      </header>
+
+      <div class="tools-list">
+        {
+          communityTools.map((tool) => (
+            <article class="tool-card">
+              <div class="tool-top">
+                <div class="tool-meta">
+                  <span class="tool-eyebrow">{tool.eyebrow}</span>
+                  <span class="tool-date">{tool.publishedAt}</span>
+                </div>
+
+                <h2 class="tool-title" transition:name={`tool-title-${tool.slug}`}>
+                  <a href={`/tools/${tool.slug}`} class="tool-title-link">
+                    {tool.title}
+                  </a>
+                </h2>
+
+                <p class="tool-summary">{tool.summary}</p>
+
+                <div class="tool-command-bar">
+                  <code class="tool-command">{tool.command}</code>
+                  <button
+                    type="button"
+                    class="copy-cmd-btn"
+                    data-copy-cmd={tool.command}
+                    aria-label={`Copy command ${tool.command}`}
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+
+              <div class="tool-footer">
+                <div class="tool-tags">
+                  {tool.tags.map((tag) => (
+                    <span class="tool-tag">{tag}</span>
+                  ))}
+                </div>
+
+                <a href={`/tools/${tool.slug}`} class="link-arrow tool-detail-link">
+                  View details <span class="chevron" aria-hidden="true">&rsaquo;</span>
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initToolsIndexCopy() {
+    document.querySelectorAll<HTMLButtonElement>('.copy-cmd-btn').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+
+      const cmd = btn.dataset.copyCmd || '';
+      let timer: number | undefined;
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = 'Copied';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            btn.textContent = 'Copy';
+          }, 1800);
+        } catch {
+          btn.textContent = 'Copy';
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initToolsIndexCopy);
+</script>
+
+<style>
+  .tools-index {
+    padding-block: clamp(56px, 8vw, 96px) clamp(72px, 10vw, 128px);
+  }
+
+  .tools-header {
+    margin-bottom: 44px;
+  }
+
+  .tools-heading {
+    margin: 0;
+    font-size: clamp(36px, 5.5vw, 56px);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: var(--text-primary);
+  }
+
+  .tools-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .tool-card {
+    border-radius: var(--radius-card);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-hairline);
+    padding: clamp(24px, 4vw, 36px);
+    transition: border-color 0.25s var(--ease-apple), transform 0.3s var(--ease-out-expo);
+  }
+
+  .tool-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  .tool-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+  }
+
+  .tool-eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .tool-date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .tool-title {
+    margin: 0;
+    font-size: clamp(22px, 2.8vw, 30px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.026em;
+    color: var(--text-primary);
+  }
+
+  .tool-title-link:hover {
+    color: var(--accent-text);
+  }
+
+  .tool-summary {
+    margin: 12px 0 0;
+    max-width: 700px;
+    font-size: 16px;
+    line-height: 1.54;
+    color: var(--text-secondary);
+  }
+
+  .tool-command-bar {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    padding: 8px 10px 8px 16px;
+    border-radius: 12px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .tool-command {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-primary);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .copy-cmd-btn {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s var(--ease-apple), border-color 0.2s var(--ease-apple);
+  }
+
+  .copy-cmd-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .tool-footer {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+  }
+
+  .tool-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tool-tag {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pill-muted);
+    color: var(--text-secondary);
+  }
+
+  .tool-detail-link {
+    font-size: 15px;
+  }
+</style>

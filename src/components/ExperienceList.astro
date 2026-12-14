@@ -1,0 +1,103 @@
+---
+import { experience, siteConfig } from '../data/portfolio';
+---
+
+<section class="section" id="experience" aria-labelledby="experience-heading">
+  <div class="container">
+    <div class="exp-header reveal">
+      <p class="eyebrow">{siteConfig.experienceSection.eyebrow}</p>
+      <h2 class="section-heading" id="experience-heading">
+        {siteConfig.experienceSection.heading}
+      </h2>
+    </div>
+
+    <div class="exp-list">
+      {
+        experience.map((item) => (
+          <article class="exp-row reveal">
+            <div class="exp-left">
+              <div class="exp-period">{item.period}</div>
+              {item.location && <div class="exp-location">{item.location}</div>}
+            </div>
+
+            <div class="exp-right">
+              <div class="exp-title-line">
+                <h3 class="exp-role">{item.role}</h3>
+                <span class="exp-company">{item.company}</span>
+              </div>
+              <p class="exp-summary">{item.summary}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .exp-header {
+    margin-bottom: 40px;
+  }
+
+  .exp-list {
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .exp-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 16px 40px;
+    padding-block: 30px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .exp-period {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .exp-location {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+
+  .exp-title-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+  }
+
+  .exp-role {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .exp-company {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent-text);
+  }
+
+  .exp-summary {
+    margin: 10px 0 0;
+    font-size: 16px;
+    line-height: 1.54;
+    color: var(--text-secondary);
+    max-width: 640px;
+  }
+
+  @media (max-width: 700px) {
+    .exp-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding-block: 24px;
+    }
+  }
+</style>
