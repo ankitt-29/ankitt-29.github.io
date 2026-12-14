@@ -28,6 +28,7 @@ export interface CommunityTool {
   schemaKeywords?: string;
   isFree?: boolean;
   command: string;
+  draft?: boolean;
   tags: string[];
   sections: ToolSection[];
   links: { label: string; href: string; primary?: boolean }[];
@@ -79,14 +80,14 @@ export const siteConfig = {
   name: 'Ankit',
   fullName: 'Ankit Hadiyal',
   /** Replace with your production domain before deploying (used for canonical URLs, sitemap & JSON-LD). */
-  siteUrl: 'https://ankit.dev',
+  siteUrl: 'https://ankitt-29.github.io',
   /** Optional Google Search Console verification token (leave empty until verified in Search Console). */
   googleSiteVerification: '',
   role: 'Liferay and Java Developer',
   company: 'Aixtor Technologies',
   email: 'ankithadiyal91@gmail.com',
   seo: {
-    title: 'Ankit Hadiyal | Liferay and Java Developer',
+    title: 'Ankit Hadiyal | Liferay DXP and Java Portal Developer',
     description:
       'Ankit Hadiyal is a Liferay and Java developer. Free tools for Liferay client extensions and OSGi deployment, plus writing on Liferay development.'
   },
@@ -102,7 +103,10 @@ export const siteConfig = {
     eyebrow: 'Work',
     heading: 'Tools that take manual steps out of Liferay development.',
     subheadline:
-      'I build these from friction I kept running into while developing for Liferay. Each one is packaged so another developer can use it with one command.'
+      'I build these from friction I kept running into while developing for Liferay. Each one is packaged so another developer can use it with one command.',
+    seoTitle: 'Free Liferay Development Tools & CLIs | Ankit Hadiyal',
+    seoDescription:
+      'Free CLI tools, Gradle plugins, and client extensions built by Ankit Hadiyal to automate Liferay DXP development, hot reload, and OSGi deploys.'
   },
   workSection: {
     eyebrow: 'Case Studies',
@@ -115,8 +119,9 @@ export const siteConfig = {
     homeSubheadline:
       'Practical write-ups on Liferay, Java integrations, and developer tooling.',
     pageTitle: 'Writing',
+    seoTitle: 'Liferay & Java Engineering Blog & Notes | Ankit Hadiyal',
     pageDescription:
-      'Engineering notes and technical write-ups on Liferay, Java integrations, and developer tooling by Ankit Hadiyal.'
+      'Practical engineering notes and technical guides on Liferay DXP, Java integrations, OSGi deployment, and client extensions written by Ankit Hadiyal.'
   },
   aboutSection: {
     eyebrow: 'About',
@@ -147,7 +152,7 @@ export const siteConfig = {
   ] as SocialLink[],
   navLinks: [
     { label: 'Work', href: '/#work' },
-    { label: 'Blog', href: '/blog' },
+    { label: 'Blog', href: '/blog/' },
     { label: 'About', href: '/#about' },
     { label: 'Skills', href: '/#skills' },
     { label: 'Experience', href: '/#experience' },
@@ -161,9 +166,19 @@ export const communityTools: CommunityTool[] = [
     eyebrow: 'npm CLI · React client extensions',
     name: 'liferay-cx-hmr-setup',
     title: 'Instant hot reload for Liferay React client extensions',
+    seoTitle: 'Liferay React Client Extension Hot Reload | Ankit Hadiyal',
+    seoDescription:
+      'Set up instant Vite Hot Module Replacement for Liferay React client extensions in one command, with automatic ports, CORS, and runtime externals.',
+    keywords:
+      'liferay-cx-hmr-setup, Liferay React Client Extensions, Vite HMR, Liferay DXP, npm CLI, hot reload',
     summary:
       'Configures Vite HMR, free ports, CORS, and Liferay runtime externals across your workspace in one command.',
     publishedAt: 'August 2026 · v1.0.4',
+    datePublished: '2026-08-01',
+    softwareVersion: '1.0.4',
+    operatingSystem: 'Cross-platform',
+    codeRepository: 'https://github.com/ankitt-29/liferay-cx-hmr-setup',
+    isFree: true,
     command: 'npx liferay-cx-hmr-setup',
     tags: ['Liferay DXP', 'React client extensions', 'Vite HMR', 'npm CLI'],
     sections: [
@@ -201,9 +216,19 @@ export const communityTools: CommunityTool[] = [
     eyebrow: 'Gradle plugin · OSGi',
     name: 'io.github.ankitt-29.deploy-ordered',
     title: 'Deploy Liferay OSGi modules in dependency order',
+    seoTitle: 'Auto-Ordered Liferay OSGi Deployment Plugin | Ankit Hadiyal',
+    seoDescription:
+      'Free Gradle plugin for Liferay DXP that maps OSGi module dependencies, deploys bundles in ordered waves, and verifies status via the Gogo shell.',
+    keywords:
+      'liferay-ordered-deploy, Liferay OSGi, Gradle plugin, deployOrdered, Gogo shell, Liferay DXP',
     summary:
       'Maps OSGi module dependencies, deploys in waves, and checks bundle state via the Gogo shell.',
     publishedAt: 'July 2026 · v1.0.2',
+    datePublished: '2026-07-06',
+    softwareVersion: '1.0.2',
+    operatingSystem: 'Cross-platform',
+    codeRepository: 'https://github.com/ankitt-29/liferay-ordered-deploy',
+    isFree: true,
     command: './gradlew deployOrdered',
     tags: ['Liferay OSGi', 'Gradle plugin', 'Gogo shell'],
     sections: [
@@ -238,13 +263,14 @@ export const communityTools: CommunityTool[] = [
   },
   {
     slug: 'liferay-design-storybook',
+    draft: true,
     eyebrow: 'Client extension · React & Liferay DXP',
     name: 'liferay-design-storybook',
     schemaName: 'Liferay Design Storybook',
     title: 'Preview Liferay fragments and compare Style Books live',
-    seoTitle: 'Liferay Design Storybook | Preview Fragments & Style Books | Ankit Hadiyal',
+    seoTitle: 'Liferay Design Storybook & Style Book QA | Ankit Hadiyal',
     seoDescription:
-      'A Liferay DXP 2026.Q4 client extension to preview Page Fragments in isolation, test live configurations, compare Style Books side by side, and verify WCAG contrast.',
+      'Liferay DXP 2026.Q4 client extension to preview Page Fragments in isolation, test live configs, compare Style Books side by side, and check WCAG contrast.',
     keywords:
       'Liferay Design Storybook, Liferay DXP 2026.Q4, Liferay Page Fragments, Liferay Style Books, Liferay Client Extensions, headless-admin-fragment, LPD-39244, WCAG contrast checker, Liferay Design Libraries',
     summary:
@@ -321,6 +347,10 @@ export const communityTools: CommunityTool[] = [
     ]
   }
 ];
+
+export function getPublishedTools(): CommunityTool[] {
+  return communityTools.filter((tool) => !tool.draft);
+}
 
 /**
  * Add real, anonymised client/engineering case studies here when ready.

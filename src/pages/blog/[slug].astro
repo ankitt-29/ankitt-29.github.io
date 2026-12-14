@@ -21,7 +21,7 @@ const { Content } = await render(post);
 const readTime = estimateReadingTime(post.body);
 
 const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
-const pageUrl = `${baseUrl}/blog/${post.id}`;
+const pageUrl = `${baseUrl}/blog/${post.id}/`;
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -31,13 +31,13 @@ const breadcrumbSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: baseUrl
+      item: `${baseUrl}/`
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Blog',
-      item: `${baseUrl}/blog`
+      item: `${baseUrl}/blog/`
     },
     {
       '@type': 'ListItem',
@@ -54,18 +54,16 @@ const blogPostingSchema: Record<string, unknown> = {
   headline: post.data.title,
   description: post.data.description,
   datePublished: post.data.publishedAt.toISOString(),
+  dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
   url: pageUrl,
   mainEntityOfPage: pageUrl,
   author: {
     '@type': 'Person',
     name: siteConfig.fullName,
-    url: baseUrl
+    url: `${baseUrl}/`
   }
 };
 
-if (post.data.updatedAt) {
-  blogPostingSchema.dateModified = post.data.updatedAt.toISOString();
-}
 if (post.data.keywords) {
   blogPostingSchema.keywords = post.data.keywords;
 } else if (post.data.tags.length > 0) {
@@ -84,7 +82,7 @@ if (post.data.keywords) {
   <article class="post-article">
     <div class="container container--narrow">
       <nav class="back-row" aria-label="Breadcrumb">
-        <a href="/blog" class="back-link">
+        <a href="/blog/" class="back-link">
           <span aria-hidden="true">&lsaquo;</span> All posts
         </a>
       </nav>
@@ -126,7 +124,7 @@ if (post.data.keywords) {
           (prevPost || nextPost) && (
             <nav class="post-nav" aria-label="Post navigation">
               {prevPost ? (
-                <a href={`/blog/${prevPost.id}`} class="post-nav-card">
+                <a href={`/blog/${prevPost.id}/`} class="post-nav-card">
                   <span class="post-nav-label">&lsaquo; Older post</span>
                   <span class="post-nav-title">{prevPost.data.title}</span>
                 </a>
@@ -135,7 +133,7 @@ if (post.data.keywords) {
               )}
 
               {nextPost && (
-                <a href={`/blog/${nextPost.id}`} class="post-nav-card post-nav-card--right">
+                <a href={`/blog/${nextPost.id}/`} class="post-nav-card post-nav-card--right">
                   <span class="post-nav-label">Newer post &rsaquo;</span>
                   <span class="post-nav-title">{nextPost.data.title}</span>
                 </a>
@@ -145,7 +143,7 @@ if (post.data.keywords) {
         }
 
         <div class="back-all-wrap">
-          <a href="/blog" class="link-arrow">
+          <a href="/blog/" class="link-arrow">
             Browse all articles <span class="chevron" aria-hidden="true">&rsaquo;</span>
           </a>
         </div>

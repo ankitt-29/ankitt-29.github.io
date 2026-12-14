@@ -1,6 +1,6 @@
 ---
 title: 'Liferay Design Storybook: Preview Page Fragments and Compare Style Books in One Place'
-seoTitle: 'Liferay Design Storybook: Preview Page Fragments & Compare Style Books | Ankit Hadiyal'
+seoTitle: 'Liferay Design Storybook: Fragments & Style Books | Ankit'
 description: 'Preview Liferay DXP 2026.Q4 Page Fragments in isolation, test live configurations, compare Style Books side by side, and verify WCAG 2.1 contrast in one view.'
 keywords: 'Liferay Design Storybook, Liferay Page Fragments preview, Liferay Style Book comparison, Liferay Client Extensions, Liferay DXP 2026.Q4, Liferay WCAG contrast checker, Liferay Design Libraries, LPD-39244'
 publishedAt: 2026-12-09
@@ -13,7 +13,7 @@ Verifying a custom Liferay Page Fragment across themes and screen sizes usually 
 
 When a project maintains multiple Style Books, such as light mode, dark mode, or separate sub-brand themes, small regressions slip through easily. A spacing tweak looks fine on desktop but breaks on mobile, or a subtle background token change drops text contrast below readable levels in a single theme.
 
-[Liferay Design Storybook](/tools/liferay-design-storybook) is a Liferay DXP 2026.Q4+ Custom Element Client Extension that brings the isolated component workshop workflow directly inside Liferay. Instead of testing fragments across throwaway pages, developers, designers, and QA teams get a dedicated, read-only showroom to inspect fragments, tweak live configuration fields, compare Style Books side by side, and check accessibility contrast on a single screen.
+[Liferay Design Storybook](/tools/liferay-design-storybook/) is a Liferay DXP 2026.Q4+ Custom Element Client Extension that brings the isolated component workshop workflow directly inside Liferay. Instead of testing fragments across throwaway pages, developers, designers, and QA teams get a dedicated, read-only showroom to inspect fragments, tweak live configuration fields, compare Style Books side by side, and check accessibility contrast on a single screen.
 
 ## Why a Liferay-Native Storybook Makes Sense
 
@@ -84,4 +84,4 @@ Liferay Design Storybook targets modern Liferay DXP releases that include Lifera
 
 As Liferay portals adopt themeless architecture, Style Books, and reusable Page Fragments across multiple brands, checking components one page and one theme at a time slows teams down. Liferay Design Storybook puts fragment previews, live controls, Style Book diffs, responsive checks, and WCAG contrast validation into one native Liferay workspace.
 
-You can view the source code on [GitHub](https://github.com/ankitt-29/liferay-design-storybook) or check the version notes and setup overview on the [Liferay Design Storybook tool page](/tools/liferay-design-storybook).
+You can view the source code on [GitHub](https://github.com/ankitt-29/liferay-design-storybook) or check the version notes and setup overview on the [Liferay Design Storybook tool page](/tools/liferay-design-storybook/).

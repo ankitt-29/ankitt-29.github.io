@@ -11,18 +11,19 @@ const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/
 const blogSchema = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
-  name: `${siteConfig.fullName} | ${siteConfig.blogSection.pageTitle}`,
+  name: siteConfig.blogSection.seoTitle,
   description: siteConfig.blogSection.pageDescription,
-  url: `${baseUrl}/blog`,
+  url: `${baseUrl}/blog/`,
   author: {
     '@type': 'Person',
-    name: siteConfig.fullName
+    name: siteConfig.fullName,
+    url: `${baseUrl}/`
   }
 };
 ---
 
 <BaseLayout
-  title={`${siteConfig.blogSection.pageTitle} | ${siteConfig.fullName}`}
+  title={siteConfig.blogSection.seoTitle}
   description={siteConfig.blogSection.pageDescription}
   structuredData={blogSchema}
 >
@@ -64,7 +65,7 @@ const blogSchema = {
           <div class="blog-list" id="blog-list">
             {posts.map((post) => (
               <article class="blog-row" data-category={post.data.category}>
-                <a href={`/blog/${post.id}`} class="blog-link">
+                <a href={`/blog/${post.id}/`} class="blog-link">
                   <div class="blog-meta-col">
                     <time datetime={post.data.publishedAt.toISOString()} class="blog-date">
                       {formatPostDate(post.data.publishedAt)}

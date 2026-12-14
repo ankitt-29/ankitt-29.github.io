@@ -4,7 +4,8 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://ankit.dev',
+  site: 'https://ankitt-29.github.io',
+  trailingSlash: 'always',
   integrations: [
     sitemap({
       filter: (page) => !page.endsWith('/404') && !page.endsWith('/404/')

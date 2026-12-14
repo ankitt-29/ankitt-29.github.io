@@ -1,20 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { communityTools, siteConfig } from '../../data/portfolio';
+import { getPublishedTools, siteConfig } from '../../data/portfolio';
 
 export function getStaticPaths() {
-  return communityTools.map((tool, index) => ({
+  const visibleTools = getPublishedTools();
+  return visibleTools.map((tool, index) => ({
     params: { slug: tool.slug },
     props: {
       tool,
-      nextTool: communityTools.length > 1 ? communityTools[(index + 1) % communityTools.length] : null
+      nextTool: visibleTools.length > 1 ? visibleTools[(index + 1) % visibleTools.length] : null
     }
   }));
 }
 
 const { tool, nextTool } = Astro.props;
 const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
-const pageUrl = `${baseUrl}/tools/${tool.slug}`;
+const pageUrl = `${baseUrl}/tools/${tool.slug}/`;
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -24,13 +25,13 @@ const breadcrumbSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: baseUrl
+      item: `${baseUrl}/`
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Tools',
-      item: `${baseUrl}/tools`
+      item: `${baseUrl}/tools/`
     },
     {
       '@type': 'ListItem',
@@ -52,7 +53,7 @@ const softwareSchema: Record<string, unknown> = {
   author: {
     '@type': 'Person',
     name: siteConfig.fullName,
-    url: baseUrl
+    url: `${baseUrl}/`
   }
 };
 
@@ -86,7 +87,7 @@ if (tool.isFree) {
   <article class="tool-detail">
     <div class="container container--narrow">
       <nav class="back-row" aria-label="Breadcrumb">
-        <a href="/tools" class="back-link">
+        <a href="/tools/" class="back-link">
           <span aria-hidden="true">&lsaquo;</span> All tools
         </a>
       </nav>
@@ -165,7 +166,7 @@ if (tool.isFree) {
         nextTool && (
           <div class="next-tool">
             <span class="eyebrow">Next Tool</span>
-            <a href={`/tools/${nextTool.slug}`} class="next-link">
+            <a href={`/tools/${nextTool.slug}/`} class="next-link">
               <span class="next-title">{nextTool.title}</span>
               <span class="link-arrow">
                 View details <span class="chevron" aria-hidden="true">&rsaquo;</span>

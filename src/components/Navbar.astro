@@ -20,7 +20,7 @@ const pathname = Astro.url.pathname;
       {
         siteConfig.navLinks.map((link) => {
           const isCurrent =
-            (link.href === '/blog' &&
+            (link.href === '/blog/' &&
               (pathname === '/blog' || pathname.startsWith('/blog/'))) ||
             (link.href === '/#work' &&
               (pathname === '/tools' || pathname.startsWith('/tools/')));

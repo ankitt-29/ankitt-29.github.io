@@ -15,7 +15,7 @@ const others = projects.filter((p) => p.slug !== featured.slug);
     </div>
 
     <article class="bento-featured reveal">
-      <a href={`/work/${featured.slug}`} class="featured-link">
+      <a href={`/work/${featured.slug}/`} class="featured-link">
         <div class="featured-copy">
           <div class="card-meta">
             <span class="card-eyebrow">{featured.eyebrow}</span>
@@ -43,7 +43,7 @@ const others = projects.filter((p) => p.slug !== featured.slug);
       {
         others.map((project) => (
           <article class="bento-card reveal">
-            <a href={`/work/${project.slug}`} class="card-link">
+            <a href={`/work/${project.slug}/`} class="card-link">
               <div class="card-visual" transition:name={`visual-${project.slug}`}>
                 <ProjectVisual type={project.visualType} theme={project.visualTheme} compact />
               </div>

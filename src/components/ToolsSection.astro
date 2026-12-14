@@ -1,5 +1,7 @@
 ---
-import { communityTools, siteConfig } from '../data/portfolio';
+import { getPublishedTools, siteConfig } from '../data/portfolio';
+
+const visibleTools = getPublishedTools();
 ---
 
 <section class="section section--tinted" id="work" aria-labelledby="work-heading">
@@ -11,19 +13,19 @@ import { communityTools, siteConfig } from '../data/portfolio';
         <p class="section-sub">{siteConfig.toolsSection.subheadline}</p>
       </div>
 
-      <a href="/tools" class="link-arrow all-tools-link">
+      <a href="/tools/" class="link-arrow all-tools-link">
         View all tools <span class="chevron" aria-hidden="true">&rsaquo;</span>
       </a>
     </div>
 
-    <div class="tools-grid">
+    <div class={`tools-grid ${visibleTools.length === 2 ? 'tools-grid--two' : ''}`}>
       {
-        communityTools.map((tool) => {
+        visibleTools.map((tool) => {
           const shortType = tool.eyebrow.split('·')[0].trim();
           const shortDate = tool.publishedAt.split('·')[0].trim();
           return (
             <article class="tool-card reveal">
-              <a href={`/tools/${tool.slug}`} class="tool-card-link">
+              <a href={`/tools/${tool.slug}/`} class="tool-card-link">
                 <div class="tool-meta">
                   <span class="tool-eyebrow">{shortType}</span>
                   <span class="tool-date">{shortDate}</span>
@@ -66,6 +68,11 @@ import { communityTools, siteConfig } from '../data/portfolio';
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
+  }
+
+  .tools-grid--two {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
   }
 
   .tool-card {

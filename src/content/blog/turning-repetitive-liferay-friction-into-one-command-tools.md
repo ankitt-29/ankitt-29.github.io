@@ -1,5 +1,6 @@
 ---
 title: 'Turning Repetitive Liferay Friction Into One-Command Tools'
+seoTitle: 'Turning Liferay Friction Into CLI Tools | Ankit Hadiyal'
 description: 'Notes on how everyday bottlenecks in React client extensions and OSGi module deployments turned into two small, practical tools for Liferay developers.'
 publishedAt: 2026-12-06
 category: 'Liferay'

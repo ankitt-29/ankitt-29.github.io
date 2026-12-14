@@ -15,7 +15,7 @@ const personSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: siteConfig.fullName,
-  url: baseUrl,
+  url: `${baseUrl}/`,
   jobTitle: siteConfig.role,
   worksFor: {
     '@type': 'Organization',
@@ -31,7 +31,7 @@ const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: `${siteConfig.fullName} | Portfolio`,
-  url: baseUrl,
+  url: `${baseUrl}/`,
   description: siteConfig.seo.description
 };
 ---

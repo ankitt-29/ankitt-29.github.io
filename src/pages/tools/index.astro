@@ -1,21 +1,23 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { communityTools, siteConfig } from '../../data/portfolio';
+import { getPublishedTools, siteConfig } from '../../data/portfolio';
+
+const visibleTools = getPublishedTools();
 
 const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
 
 const collectionSchema = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: `Tools | ${siteConfig.fullName}`,
-  description: siteConfig.toolsSection.subheadline,
-  url: `${baseUrl}/tools`
+  name: siteConfig.toolsSection.seoTitle,
+  description: siteConfig.toolsSection.seoDescription,
+  url: `${baseUrl}/tools/`
 };
 ---
 
 <BaseLayout
-  title={`Tools | ${siteConfig.fullName}`}
-  description={siteConfig.toolsSection.subheadline}
+  title={siteConfig.toolsSection.seoTitle}
+  description={siteConfig.toolsSection.seoDescription}
   structuredData={collectionSchema}
 >
   <section class="tools-index">
@@ -28,7 +30,7 @@ const collectionSchema = {
 
       <div class="tools-list">
         {
-          communityTools.map((tool) => (
+          visibleTools.map((tool) => (
             <article class="tool-card">
               <div class="tool-top">
                 <div class="tool-meta">
@@ -37,7 +39,7 @@ const collectionSchema = {
                 </div>
 
                 <h2 class="tool-title" transition:name={`tool-title-${tool.slug}`}>
-                  <a href={`/tools/${tool.slug}`} class="tool-title-link">
+                  <a href={`/tools/${tool.slug}/`} class="tool-title-link">
                     {tool.title}
                   </a>
                 </h2>
@@ -64,7 +66,7 @@ const collectionSchema = {
                   ))}
                 </div>
 
-                <a href={`/tools/${tool.slug}`} class="link-arrow tool-detail-link">
+                <a href={`/tools/${tool.slug}/`} class="link-arrow tool-detail-link">
                   View details <span class="chevron" aria-hidden="true">&rsaquo;</span>
                 </a>
               </div>

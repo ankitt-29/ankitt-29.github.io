@@ -28,7 +28,9 @@ const {
 } = Astro.props;
 
 const baseUrl = Astro.site ?? new URL(siteConfig.siteUrl);
-const canonicalUrl = canonicalOverride ?? new URL(Astro.url.pathname, baseUrl).toString();
+const rawPath = Astro.url.pathname;
+const normalizedPath = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
+const canonicalUrl = canonicalOverride ?? new URL(normalizedPath, baseUrl).toString();
 const ogImageUrl = new URL(ogImage, baseUrl).toString();
 const rssUrl = new URL('/rss.xml', baseUrl).toString();
 
@@ -48,7 +50,7 @@ const schemas = Array.isArray(structuredData)
     <title>{title}</title>
     <meta name="description" content={description} />
     {keywords && <meta name="keywords" content={keywords} />}
-    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow'} />
 
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
