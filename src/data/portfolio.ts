@@ -93,7 +93,7 @@ export const siteConfig = {
   },
   hero: {
     eyebrow: '',
-    headline: 'Ankit Hadiyal, Liferay and Java developer',
+    headline: 'Enterprise Liferay portals, built cleanly from the inside out',
     subheadline:
       'I build enterprise portals, custom extensions, and system integrations for client delivery.',
     primaryCta: 'See my work',
