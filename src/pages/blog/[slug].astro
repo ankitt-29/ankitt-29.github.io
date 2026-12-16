@@ -53,14 +53,17 @@ const breadcrumbSchema = {
 const blogPostingSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
+  '@id': `${pageUrl}#article`,
   headline: post.data.title,
   description: post.data.description,
   datePublished: post.data.publishedAt.toISOString(),
   dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
   url: pageUrl,
   mainEntityOfPage: pageUrl,
+  isPartOf: { '@id': `${baseUrl}/#website` },
   author: {
     '@type': 'Person',
+    '@id': `${baseUrl}/#person`,
     name: siteConfig.fullName,
     url: `${baseUrl}/`
   }

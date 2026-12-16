@@ -1,4 +1,6 @@
 ---
+import { getImage } from 'astro:assets';
+import ankitAvatar from '../assets/ankit-avatar.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ToolsSection from '../components/ToolsSection.astro';
@@ -10,13 +12,17 @@ import ContactSection from '../components/ContactSection.astro';
 import { projects, siteConfig } from '../data/portfolio';
 
 const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
+const optimizedAvatar = await getImage({ src: ankitAvatar, width: 700, height: 700 });
+const personImageUrl = new URL(optimizedAvatar.src, baseUrl).toString();
 
-const personSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
+const personNode: Record<string, unknown> = {
   '@type': 'Person',
+  '@id': `${baseUrl}/#person`,
   name: siteConfig.fullName,
   url: `${baseUrl}/`,
   jobTitle: siteConfig.role,
+  description: siteConfig.hero.subheadline,
+  image: personImageUrl,
   worksFor: {
     '@type': 'Organization',
     name: siteConfig.company
@@ -24,22 +30,37 @@ const personSchema: Record<string, unknown> = {
 };
 
 if (siteConfig.socials.length > 0) {
-  personSchema.sameAs = siteConfig.socials.map((s) => s.href);
+  personNode.sameAs = siteConfig.socials.map((s) => s.href);
 }
 
-const websiteSchema = {
+const homepageGraphSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: `${siteConfig.fullName} | Portfolio`,
-  url: `${baseUrl}/`,
-  description: siteConfig.seo.description
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${baseUrl}/#website`,
+      name: `${siteConfig.fullName} | Portfolio`,
+      url: `${baseUrl}/`,
+      description: siteConfig.seo.description,
+      publisher: { '@id': `${baseUrl}/#person` }
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${baseUrl}/#profile`,
+      url: `${baseUrl}/`,
+      name: siteConfig.seo.title,
+      description: siteConfig.seo.description,
+      isPartOf: { '@id': `${baseUrl}/#website` },
+      mainEntity: personNode
+    }
+  ]
 };
 ---
 
 <BaseLayout
   title={siteConfig.seo.title}
   description={siteConfig.seo.description}
-  structuredData={[websiteSchema, personSchema]}
+  structuredData={homepageGraphSchema}
 >
   <Hero />
   <ToolsSection />

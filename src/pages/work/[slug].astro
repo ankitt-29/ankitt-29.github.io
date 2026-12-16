@@ -45,12 +45,16 @@ const breadcrumbSchema = {
 const caseStudySchema = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
+  '@id': `${pageUrl}#work`,
   name: project.title,
   description: project.tagline,
   url: pageUrl,
+  isPartOf: { '@id': `${baseUrl}/#website` },
   author: {
     '@type': 'Person',
-    name: siteConfig.fullName
+    '@id': `${baseUrl}/#person`,
+    name: siteConfig.fullName,
+    url: `${baseUrl}/`
   }
 };
 ---

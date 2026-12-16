@@ -11,11 +11,14 @@ const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/
 const blogSchema = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
+  '@id': `${baseUrl}/blog/#blog`,
   name: siteConfig.blogSection.seoTitle,
   description: siteConfig.blogSection.pageDescription,
   url: `${baseUrl}/blog/`,
+  isPartOf: { '@id': `${baseUrl}/#website` },
   author: {
     '@type': 'Person',
+    '@id': `${baseUrl}/#person`,
     name: siteConfig.fullName,
     url: `${baseUrl}/`
   }

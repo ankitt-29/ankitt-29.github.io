@@ -9,9 +9,11 @@ const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/
 const collectionSchema = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
+  '@id': `${baseUrl}/tools/#collection`,
   name: siteConfig.toolsSection.seoTitle,
   description: siteConfig.toolsSection.seoDescription,
-  url: `${baseUrl}/tools/`
+  url: `${baseUrl}/tools/`,
+  isPartOf: { '@id': `${baseUrl}/#website` }
 };
 ---
 

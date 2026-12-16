@@ -45,13 +45,16 @@ const breadcrumbSchema = {
 const softwareSchema: Record<string, unknown> = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
+  '@id': `${pageUrl}#software`,
   name: tool.schemaName ?? tool.name,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: tool.operatingSystem ?? 'Cross-platform',
   description: tool.schemaDescription ?? tool.summary,
   url: pageUrl,
+  isPartOf: { '@id': `${baseUrl}/#website` },
   author: {
     '@type': 'Person',
+    '@id': `${baseUrl}/#person`,
     name: siteConfig.fullName,
     url: `${baseUrl}/`
   }
