@@ -123,6 +123,19 @@ if (post.data.keywords) {
           <div class="prose" id="article-prose">
             <Content />
           </div>
+          <script is:inline data-astro-rerun>
+            (function wrapArticleTables() {
+              const prose = document.getElementById('article-prose');
+              if (!prose) return;
+              prose.querySelectorAll('table').forEach((table) => {
+                if (table.parentElement?.classList.contains('table-wrap')) return;
+                const wrap = document.createElement('div');
+                wrap.className = 'table-wrap';
+                table.parentNode?.insertBefore(wrap, table);
+                wrap.appendChild(table);
+              });
+            })();
+          </script>
 
           <footer class="article-footer reveal">
             {
@@ -389,6 +402,8 @@ if (post.data.keywords) {
     background: var(--bg-elevated);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--shadow-card), var(--specular-top);
+    max-height: calc(100vh - var(--nav-height) - 56px);
+    overflow-y: auto;
   }
 
   .toc-title {
@@ -582,19 +597,23 @@ if (post.data.keywords) {
     margin: 36px 0;
   }
 
+  .prose :global(.table-wrap) {
+    margin: 28px 0;
+    border-radius: 14px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-elevated);
+    box-shadow: var(--shadow-card);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .prose :global(table) {
     width: 100%;
     border-collapse: collapse;
-    margin: 28px 0;
+    margin: 0;
     font-size: 15px;
     line-height: 1.5;
-    background-color: var(--bg-elevated);
-    border: 1px solid var(--border-hairline);
-    border-radius: 14px;
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-    display: block;
-    overflow-x: auto;
+    background-color: transparent;
   }
 
   .prose :global(thead) {
@@ -605,6 +624,7 @@ if (post.data.keywords) {
   .prose :global(td) {
     padding: 13px 16px;
     text-align: left;
+    vertical-align: top;
     border-bottom: 1px solid var(--border-hairline);
     color: var(--text-secondary);
   }
@@ -683,6 +703,11 @@ if (post.data.keywords) {
     .article-sidebar {
       position: static;
       order: -1;
+    }
+
+    .toc-card {
+      max-height: none;
+      overflow-y: visible;
     }
 
     .toc-list {
