@@ -117,7 +117,7 @@ export const siteConfig = {
     eyebrow: 'Writing',
     homeHeading: 'Notes from the field.',
     homeSubheadline:
-      'Practical write-ups on Liferay, Java integrations, and developer tooling.',
+      'Architecture guides and practical notes on modern Liferay DXP.',
     pageTitle: 'Writing',
     seoTitle: 'Liferay & Java Engineering Blog & Notes | Ankit Hadiyal',
     pageDescription:
@@ -369,7 +369,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Modern Liferay',
     description:
       'Decoupled frontend experiences and extensions built around Liferay’s themeless, upgrade-friendly approach.',
-    items: ['Client extensions', 'Themeless architecture', 'Liferay Objects', 'React']
+    items: ['Client extensions', 'Themeless architecture', 'Liferay Objects', 'Headless APIs', 'React']
   }
 ];
 

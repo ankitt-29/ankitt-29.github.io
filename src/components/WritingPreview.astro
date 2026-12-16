@@ -2,7 +2,8 @@
 import { siteConfig } from '../data/portfolio';
 import { estimateReadingTime, formatPostDate, getPublishedPosts } from '../utils/blog';
 
-const posts = (await getPublishedPosts()).slice(0, 3);
+const allPosts = await getPublishedPosts();
+const posts = allPosts.slice(0, 3);
 ---
 
 {
@@ -19,7 +20,8 @@ const posts = (await getPublishedPosts()).slice(0, 3);
           </div>
 
           <a href="/blog/" class="link-arrow all-posts-link">
-            View all posts <span class="chevron" aria-hidden="true">&rsaquo;</span>
+            {allPosts.length > posts.length ? `View all ${allPosts.length} posts` : 'View all posts'}{' '}
+            <span class="chevron" aria-hidden="true">&rsaquo;</span>
           </a>
         </div>
 
