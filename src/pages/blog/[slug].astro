@@ -17,7 +17,9 @@ export async function getStaticPaths() {
 }
 
 const { post, prevPost, nextPost } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2);
+const hasToc = tocHeadings.length >= 3;
 const readTime = estimateReadingTime(post.body);
 
 const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
@@ -80,14 +82,15 @@ if (post.data.keywords) {
   structuredData={[breadcrumbSchema, blogPostingSchema]}
 >
   <article class="post-article">
-    <div class="container container--narrow">
+    <div class="article-aura" aria-hidden="true"></div>
+    <div class={`container ${hasToc ? '' : 'container--narrow'} article-container`}>
       <nav class="back-row" aria-label="Breadcrumb">
         <a href="/blog/" class="back-link">
           <span aria-hidden="true">&lsaquo;</span> All posts
         </a>
       </nav>
 
-      <header class="article-header">
+      <header class={`article-header reveal ${hasToc ? 'article-header--wide' : ''}`}>
         <div class="article-meta">
           <span class="article-category">{post.data.category}</span>
           <span class="meta-dot" aria-hidden="true">·</span>
@@ -115,46 +118,161 @@ if (post.data.keywords) {
         }
       </header>
 
-      <div class="prose">
-        <Content />
-      </div>
+      <div class={hasToc ? 'article-body-grid' : 'article-body-single'}>
+        <div class="article-main">
+          <div class="prose" id="article-prose">
+            <Content />
+          </div>
 
-      <footer class="article-footer">
+          <footer class="article-footer reveal">
+            {
+              (prevPost || nextPost) && (
+                <nav class="post-nav" aria-label="Post navigation">
+                  {prevPost ? (
+                    <a href={`/blog/${prevPost.id}/`} class="post-nav-card">
+                      <span class="post-nav-label">&lsaquo; Older post</span>
+                      <span class="post-nav-title">{prevPost.data.title}</span>
+                    </a>
+                  ) : (
+                    <div />
+                  )}
+
+                  {nextPost && (
+                    <a href={`/blog/${nextPost.id}/`} class="post-nav-card post-nav-card--right">
+                      <span class="post-nav-label">Newer post &rsaquo;</span>
+                      <span class="post-nav-title">{nextPost.data.title}</span>
+                    </a>
+                  )}
+                </nav>
+              )
+            }
+
+            <div class="back-all-wrap">
+              <a href="/blog/" class="link-arrow">
+                Browse all articles <span class="chevron" aria-hidden="true">&rsaquo;</span>
+              </a>
+            </div>
+          </footer>
+        </div>
+
         {
-          (prevPost || nextPost) && (
-            <nav class="post-nav" aria-label="Post navigation">
-              {prevPost ? (
-                <a href={`/blog/${prevPost.id}/`} class="post-nav-card">
-                  <span class="post-nav-label">&lsaquo; Older post</span>
-                  <span class="post-nav-title">{prevPost.data.title}</span>
-                </a>
-              ) : (
-                <div />
-              )}
-
-              {nextPost && (
-                <a href={`/blog/${nextPost.id}/`} class="post-nav-card post-nav-card--right">
-                  <span class="post-nav-label">Newer post &rsaquo;</span>
-                  <span class="post-nav-title">{nextPost.data.title}</span>
-                </a>
-              )}
-            </nav>
+          hasToc && (
+            <aside class="article-sidebar" aria-label="Table of contents">
+              <nav class="toc-card reveal" aria-label="In this guide">
+                <p class="toc-title">In this guide</p>
+                <ol class="toc-list">
+                  {tocHeadings.map((heading) => (
+                    <li>
+                      <a href={`#${heading.slug}`} class="toc-link" data-toc-slug={heading.slug}>
+                        <span>{heading.text}</span>
+                        <span class="toc-chevron" aria-hidden="true">&rsaquo;</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </aside>
           )
         }
-
-        <div class="back-all-wrap">
-          <a href="/blog/" class="link-arrow">
-            Browse all articles <span class="chevron" aria-hidden="true">&rsaquo;</span>
-          </a>
-        </div>
-      </footer>
+      </div>
     </div>
   </article>
 </BaseLayout>
 
+<script>
+  let cleanupTocObserver: (() => void) | undefined;
+
+  function initArticleEnhancements() {
+    const prose = document.getElementById('article-prose');
+    if (!prose) return;
+
+    // 1. Copy buttons on fenced code blocks
+    prose.querySelectorAll('pre').forEach((pre) => {
+      if (pre.parentElement?.classList.contains('code-wrap')) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-wrap';
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy code snippet');
+
+      let timer: number | undefined;
+      btn.addEventListener('click', async () => {
+        const text = pre.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'Copied';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            btn.textContent = 'Copy';
+          }, 1800);
+        } catch {
+          btn.textContent = 'Copy';
+        }
+      });
+
+      wrapper.appendChild(btn);
+    });
+
+    // 2. Scrollspy highlight on sticky TOC links
+    cleanupTocObserver?.();
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link[data-toc-slug]'));
+    const headings = Array.from(prose.querySelectorAll<HTMLElement>('h2[id]'));
+    if (!tocLinks.length || !headings.length || !('IntersectionObserver' in window)) return;
+
+    const setActive = (slug: string) => {
+      tocLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.dataset.tocSlug === slug);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length) {
+          setActive(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-84px 0px -65% 0px', threshold: 0 }
+    );
+
+    headings.forEach((h) => observer.observe(h));
+    setActive(headings[0].id);
+    cleanupTocObserver = () => observer.disconnect();
+  }
+
+  document.addEventListener('astro:page-load', initArticleEnhancements);
+</script>
+
 <style>
   .post-article {
+    position: relative;
+    overflow-x: clip;
     padding-block: 36px clamp(72px, 10vw, 128px);
+  }
+
+  .article-aura {
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: clamp(320px, 60vw, 760px);
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+    filter: blur(56px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .article-container {
+    position: relative;
+    z-index: 1;
   }
 
   .back-row {
@@ -180,6 +298,32 @@ if (post.data.keywords) {
     border-bottom: 1px solid var(--border-hairline);
   }
 
+  .article-header--wide .article-title,
+  .article-header--wide .article-lead {
+    max-width: 780px;
+  }
+
+  .article-body-grid {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 56px;
+    align-items: start;
+  }
+
+  .article-body-single {
+    margin-top: 40px;
+  }
+
+  .article-main {
+    min-width: 0;
+  }
+
+  .article-sidebar {
+    position: sticky;
+    top: calc(var(--nav-height) + 28px);
+  }
+
   .article-meta {
     display: flex;
     align-items: center;
@@ -191,10 +335,14 @@ if (post.data.keywords) {
   }
 
   .article-category {
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--accent-text);
+    background-color: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
   }
 
   .article-read {
@@ -235,16 +383,86 @@ if (post.data.keywords) {
     color: var(--text-secondary);
   }
 
+  .toc-card {
+    padding: 20px;
+    border-radius: var(--radius-card-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card), var(--specular-top);
+  }
+
+  .toc-title {
+    margin: 0 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .toc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toc-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    margin-inline: -10px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.38;
+    color: var(--text-secondary);
+    transition: background-color 0.2s var(--ease-apple), color 0.2s var(--ease-apple);
+  }
+
+  .toc-link:hover,
+  .toc-link.is-active {
+    background-color: var(--bg-row-hover);
+    color: var(--accent-text);
+  }
+
+  .toc-link.is-active {
+    font-weight: 500;
+  }
+
+  .toc-chevron {
+    opacity: 0.55;
+    flex-shrink: 0;
+    transition: transform 0.22s var(--ease-out-expo), opacity 0.22s var(--ease-apple);
+  }
+
+  .toc-link:hover .toc-chevron,
+  .toc-link.is-active .toc-chevron {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+
   /* Markdown Prose */
   .prose {
-    margin-top: 40px;
+    margin-top: 0;
+    max-width: 720px;
     font-size: 17px;
-    line-height: 1.68;
+    line-height: 1.7;
     color: var(--text-primary);
   }
 
+  .prose :global(> *:first-child) {
+    margin-top: 0;
+  }
+
   .prose :global(h2) {
-    margin: 44px 0 14px;
+    margin: 48px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-hairline);
+    scroll-margin-top: calc(var(--nav-height) + 28px);
     font-size: clamp(22px, 3vw, 28px);
     font-weight: 600;
     line-height: 1.18;
@@ -253,12 +471,17 @@ if (post.data.keywords) {
   }
 
   .prose :global(h3) {
-    margin: 32px 0 10px;
-    font-size: 20px;
+    margin: 34px 0 10px;
+    font-size: 19px;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.28;
     letter-spacing: -0.018em;
     color: var(--text-primary);
+  }
+
+  .prose :global(strong) {
+    color: var(--text-primary);
+    font-weight: 600;
   }
 
   .prose :global(p) {
@@ -287,37 +510,67 @@ if (post.data.keywords) {
     margin: 28px 0;
     padding: 16px 20px;
     border-left: 3px solid var(--accent);
-    background-color: var(--bg-secondary);
-    border-radius: 0 12px 12px 0;
+    background-color: var(--accent-soft);
+    border-radius: 0 14px 14px 0;
   }
 
   .prose :global(blockquote p) {
     margin: 0;
     font-size: 15px;
-    color: var(--text-secondary);
+    color: var(--text-primary);
   }
 
   .prose :global(code) {
     font-family: var(--font-mono);
-    font-size: 0.88em;
-    padding: 2px 6px;
+    font-size: 0.87em;
+    padding: 2px 7px;
     border-radius: 6px;
     background-color: var(--bg-pill-muted);
+    border: 1px solid var(--border-hairline);
     color: var(--text-primary);
   }
 
-  .prose :global(pre) {
+  .prose :global(.code-wrap) {
+    position: relative;
     margin: 24px 0;
-    padding: 18px 20px;
+  }
+
+  .prose :global(.code-wrap pre) {
+    margin: 0;
+    padding: 18px 68px 18px 20px;
     border-radius: 14px;
     border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card);
     overflow-x: auto;
     font-size: 14px;
     line-height: 1.55;
   }
 
+  .prose :global(.code-copy-btn) {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(30, 30, 34, 0.78);
+    color: #f5f5f7;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: background-color 0.2s var(--ease-apple), transform 0.2s var(--ease-spring);
+  }
+
+  .prose :global(.code-copy-btn:hover) {
+    background: var(--accent);
+    border-color: transparent;
+    transform: translateY(-1px);
+  }
+
   .prose :global(pre code) {
     padding: 0;
+    border: none;
     background: transparent;
     color: inherit;
     font-size: inherit;
@@ -335,8 +588,10 @@ if (post.data.keywords) {
     margin: 28px 0;
     font-size: 15px;
     line-height: 1.5;
+    background-color: var(--bg-elevated);
     border: 1px solid var(--border-hairline);
-    border-radius: 12px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
     overflow: hidden;
     display: block;
     overflow-x: auto;
@@ -348,10 +603,14 @@ if (post.data.keywords) {
 
   .prose :global(th),
   .prose :global(td) {
-    padding: 12px 16px;
+    padding: 13px 16px;
     text-align: left;
     border-bottom: 1px solid var(--border-hairline);
     color: var(--text-secondary);
+  }
+
+  .prose :global(tbody tr:nth-child(even)) {
+    background-color: rgba(120, 120, 128, 0.035);
   }
 
   .prose :global(th) {
@@ -415,7 +674,33 @@ if (post.data.keywords) {
     justify-content: flex-start;
   }
 
+  @media (max-width: 960px) {
+    .article-body-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .article-sidebar {
+      position: static;
+      order: -1;
+    }
+
+    .toc-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 20px;
+    }
+
+    .prose {
+      max-width: none;
+    }
+  }
+
   @media (max-width: 640px) {
+    .toc-list {
+      grid-template-columns: 1fr;
+    }
+
     .post-nav {
       grid-template-columns: 1fr;
     }

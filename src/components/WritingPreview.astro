@@ -80,8 +80,18 @@ const posts = (await getPublishedPosts()).slice(0, 3);
     display: grid;
     grid-template-columns: 220px 1fr;
     gap: 14px 40px;
-    padding-block: 30px;
-    transition: opacity 0.2s var(--ease-apple);
+    padding: 28px 18px;
+    margin-inline: -18px;
+    border-radius: var(--radius-card-sm);
+    transition: background-color 0.28s var(--ease-apple);
+  }
+
+  .post-link:hover {
+    background-color: var(--bg-row-hover);
+  }
+
+  .post-link:hover .post-main-col {
+    transform: translateX(4px);
   }
 
   .post-link:hover .post-title {
@@ -89,7 +99,7 @@ const posts = (await getPublishedPosts()).slice(0, 3);
   }
 
   .post-link:hover .chevron {
-    transform: translateX(3px);
+    transform: translateX(4px);
   }
 
   .post-meta-col {
@@ -116,15 +126,19 @@ const posts = (await getPublishedPosts()).slice(0, 3);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    transition: transform 0.32s var(--ease-out-expo);
   }
 
   .post-category {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--accent-text);
-    margin-bottom: 8px;
+    background-color: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 10px;
   }
 
   .post-title {
@@ -154,7 +168,8 @@ const posts = (await getPublishedPosts()).slice(0, 3);
     .post-link {
       grid-template-columns: 1fr;
       gap: 10px;
-      padding-block: 24px;
+      padding: 22px 12px;
+      margin-inline: -12px;
     }
 
     .post-meta-col {

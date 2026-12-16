@@ -1,16 +1,41 @@
 ---
 import { siteConfig } from '../data/portfolio';
+
+const headline = siteConfig.hero.headline;
+const highlightWord = 'Liferay';
+const highlightIndex = headline.indexOf(highlightWord);
+const beforeHighlight = highlightIndex >= 0 ? headline.slice(0, highlightIndex) : headline;
+const afterHighlight =
+  highlightIndex >= 0 ? headline.slice(highlightIndex + highlightWord.length) : '';
 ---
 
 <section class="hero" aria-labelledby="hero-heading">
-  <div class="container hero-inner">
-    {siteConfig.hero.eyebrow && <p class="eyebrow hero-eyebrow">{siteConfig.hero.eyebrow}</p>}
+  <div class="hero-backdrop" aria-hidden="true">
+    <div class="hero-grid-veil"></div>
+    <div class="hero-orb hero-orb--blue" data-parallax="0.12"></div>
+    <div class="hero-orb hero-orb--indigo" data-parallax="-0.09"></div>
+  </div>
 
-    <h1 class="hero-title" id="hero-heading">{siteConfig.hero.headline}</h1>
+  <div class="container hero-inner" data-parallax="0.04">
+    {siteConfig.hero.eyebrow && <p class="eyebrow hero-eyebrow hero-enter">{siteConfig.hero.eyebrow}</p>}
 
-    <p class="hero-subtitle">{siteConfig.hero.subheadline}</p>
+    <h1 class="hero-title hero-enter" id="hero-heading">
+      {
+        highlightIndex >= 0 ? (
+          <>
+            {beforeHighlight}
+            <span class="hero-highlight">{highlightWord}</span>
+            {afterHighlight}
+          </>
+        ) : (
+          headline
+        )
+      }
+    </h1>
 
-    <div class="hero-actions">
+    <p class="hero-subtitle hero-enter hero-enter--2">{siteConfig.hero.subheadline}</p>
+
+    <div class="hero-actions hero-enter hero-enter--3">
       <a href="#work" class="pill-btn pill-btn--primary">{siteConfig.hero.primaryCta}</a>
       <a href="#contact" class="link-arrow">
         {siteConfig.hero.secondaryCta} <span class="chevron" aria-hidden="true">&rsaquo;</span>
@@ -21,11 +46,69 @@ import { siteConfig } from '../data/portfolio';
 
 <style>
   .hero {
-    padding-block: clamp(72px, 12vw, 148px) clamp(64px, 9vw, 112px);
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(80px, 12vw, 152px) clamp(72px, 10vw, 120px);
     text-align: center;
+    background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(242, 242, 247, 0.55) 100%);
+  }
+
+  :global(html[data-theme='dark']) .hero {
+    background: linear-gradient(180deg, var(--bg-primary) 0%, rgba(18, 18, 22, 0.72) 100%);
+  }
+
+  .hero-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .hero-grid-veil {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity: 0.45;
+    mask-image: radial-gradient(ellipse 68% 65% at 50% 42%, #000 10%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 68% 65% at 50% 42%, #000 10%, transparent 78%);
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(72px);
+    will-change: transform;
+  }
+
+  .hero-orb--blue {
+    width: clamp(320px, 44vw, 560px);
+    height: clamp(320px, 44vw, 560px);
+    top: -120px;
+    left: calc(50% - 360px);
+    background: radial-gradient(circle, rgba(0, 113, 227, 0.16) 0%, transparent 70%);
+  }
+
+  .hero-orb--indigo {
+    width: clamp(280px, 38vw, 480px);
+    height: clamp(280px, 38vw, 480px);
+    bottom: -140px;
+    right: calc(50% - 340px);
+    background: radial-gradient(circle, rgba(94, 92, 230, 0.13) 0%, transparent 70%);
+  }
+
+  :global(html[data-theme='dark']) .hero-orb--blue {
+    background: radial-gradient(circle, rgba(41, 151, 255, 0.22) 0%, transparent 70%);
+  }
+
+  :global(html[data-theme='dark']) .hero-orb--indigo {
+    background: radial-gradient(circle, rgba(125, 122, 255, 0.18) 0%, transparent 70%);
   }
 
   .hero-inner {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -46,6 +129,13 @@ import { siteConfig } from '../data/portfolio';
     color: var(--text-primary);
   }
 
+  .hero-highlight {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   .hero-subtitle {
     margin: 24px 0 0;
     max-width: 600px;
@@ -63,5 +153,38 @@ import { siteConfig } from '../data/portfolio';
     align-items: center;
     justify-content: center;
     gap: 16px 28px;
+  }
+
+  @keyframes heroRise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .hero-enter {
+    animation: heroRise 0.85s var(--ease-out-expo) both;
+  }
+
+  .hero-enter--2 {
+    animation-delay: 100ms;
+  }
+
+  .hero-enter--3 {
+    animation-delay: 200ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-enter {
+      animation: none;
+    }
+
+    .hero-orb {
+      transform: none !important;
+    }
   }
 </style>

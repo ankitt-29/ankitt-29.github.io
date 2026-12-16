@@ -124,34 +124,114 @@ const schemas = Array.isArray(structuredData)
     <Footer />
 
     <script>
-      function initReveal() {
-        const nodes = document.querySelectorAll('.reveal');
-        if (!nodes.length) return;
+      let cleanupScrollEffects: (() => void) | undefined;
 
-        if (
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-          !('IntersectionObserver' in window)
-        ) {
-          nodes.forEach((el) => el.classList.add('is-visible'));
-          return;
+      function initMotionAndInteractions() {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 1. Staggered Scroll Reveals
+        const revealNodes = document.querySelectorAll<HTMLElement>('.reveal');
+        if (revealNodes.length) {
+          if (reducedMotion || !('IntersectionObserver' in window)) {
+            revealNodes.forEach((el) => el.classList.add('is-visible'));
+          } else {
+            const observer = new IntersectionObserver(
+              (entries) => {
+                let batchIndex = 0;
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    const el = entry.target as HTMLElement;
+                    if (!el.style.getPropertyValue('--reveal-delay')) {
+                      el.style.setProperty('--reveal-delay', `${Math.min(batchIndex * 85, 340)}ms`);
+                      batchIndex += 1;
+                    }
+                    el.classList.add('is-visible');
+                    observer.unobserve(el);
+                  }
+                });
+              },
+              { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+            );
+
+            revealNodes.forEach((el) => observer.observe(el));
+          }
         }
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
-        );
+        // 2. Pointer Spotlight on Interactive Cards
+        if (!reducedMotion && window.matchMedia('(hover: hover)').matches) {
+          document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
+            if (card.dataset.spotlightBound) return;
+            card.dataset.spotlightBound = 'true';
+            card.addEventListener(
+              'pointermove',
+              (event) => {
+                const rect = card.getBoundingClientRect();
+                const x = ((event.clientX - rect.left) / rect.width) * 100;
+                const y = ((event.clientY - rect.top) / rect.height) * 100;
+                card.style.setProperty('--mx', `${x.toFixed(1)}%`);
+                card.style.setProperty('--my', `${y.toFixed(1)}%`);
+              },
+              { passive: true }
+            );
+          });
+        }
 
-        nodes.forEach((el) => observer.observe(el));
+        // 3. Scroll Progress, Sticky Nav Elevation & Subtle Parallax
+        cleanupScrollEffects?.();
+
+        const nav = document.getElementById('site-nav');
+        const progressBar = document.getElementById('scroll-progress');
+        const parallaxNodes = reducedMotion
+          ? []
+          : Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'));
+
+        let rafId = 0;
+
+        const updateOnScroll = () => {
+          rafId = 0;
+          const scrollY = window.scrollY;
+
+          if (nav) {
+            nav.classList.toggle('is-scrolled', scrollY > 12);
+          }
+
+          if (progressBar) {
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = maxScroll > 0 ? Math.min(Math.max(scrollY / maxScroll, 0), 1) : 0;
+            progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+          }
+
+          if (parallaxNodes.length) {
+            const viewH = window.innerHeight;
+            for (const el of parallaxNodes) {
+              const speed = Number(el.dataset.parallax || '0.08');
+              const rect = el.getBoundingClientRect();
+              if (rect.bottom < -120 || rect.top > viewH + 120) continue;
+              const centerOffset = rect.top + rect.height * 0.5 - viewH * 0.5;
+              const shift = Math.max(Math.min(-centerOffset * speed, 36), -36);
+              el.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0)`;
+            }
+          }
+        };
+
+        const requestUpdate = () => {
+          if (!rafId) {
+            rafId = window.requestAnimationFrame(updateOnScroll);
+          }
+        };
+
+        window.addEventListener('scroll', requestUpdate, { passive: true });
+        window.addEventListener('resize', requestUpdate, { passive: true });
+        updateOnScroll();
+
+        cleanupScrollEffects = () => {
+          if (rafId) window.cancelAnimationFrame(rafId);
+          window.removeEventListener('scroll', requestUpdate);
+          window.removeEventListener('resize', requestUpdate);
+        };
       }
 
-      document.addEventListener('astro:page-load', initReveal);
+      document.addEventListener('astro:page-load', initMotionAndInteractions);
     </script>
   </body>
 </html>

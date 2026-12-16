@@ -24,7 +24,7 @@ const visibleTools = getPublishedTools();
           const shortType = tool.eyebrow.split('·')[0].trim();
           const shortDate = tool.publishedAt.split('·')[0].trim();
           return (
-            <article class="tool-card reveal">
+            <article class="tool-card reveal" data-spotlight>
               <a href={`/tools/${tool.slug}/`} class="tool-card-link">
                 <div class="tool-meta">
                   <span class="tool-eyebrow">{shortType}</span>
@@ -79,14 +79,14 @@ const visibleTools = getPublishedTools();
     border-radius: var(--radius-card);
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-hairline);
-    box-shadow: var(--shadow-card);
-    transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s var(--ease-out-expo),
-      border-color 0.35s var(--ease-apple);
+    box-shadow: var(--shadow-card), var(--specular-top);
+    transition: transform 0.38s var(--ease-out-expo), box-shadow 0.38s var(--ease-out-expo),
+      border-color 0.32s var(--ease-apple);
   }
 
   .tool-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-card-hover), var(--specular-top);
     border-color: var(--border-strong);
   }
 
@@ -114,11 +114,14 @@ const visibleTools = getPublishedTools();
   }
 
   .tool-eyebrow {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--accent-text);
+    background-color: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
     white-space: nowrap;
   }
 

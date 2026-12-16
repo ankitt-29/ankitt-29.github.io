@@ -64,7 +64,7 @@ const blogSchema = {
         posts.length > 0 ? (
           <div class="blog-list" id="blog-list">
             {posts.map((post) => (
-              <article class="blog-row" data-category={post.data.category}>
+              <article class="blog-row reveal" data-category={post.data.category}>
                 <a href={`/blog/${post.id}/`} class="blog-link">
                   <div class="blog-meta-col">
                     <time datetime={post.data.publishedAt.toISOString()} class="blog-date">
@@ -226,7 +226,18 @@ const blogSchema = {
     display: grid;
     grid-template-columns: 220px 1fr;
     gap: 14px 40px;
-    padding-block: 32px;
+    padding: 30px 18px;
+    margin-inline: -18px;
+    border-radius: var(--radius-card-sm);
+    transition: background-color 0.28s var(--ease-apple);
+  }
+
+  .blog-link:hover {
+    background-color: var(--bg-row-hover);
+  }
+
+  .blog-link:hover .blog-main-col {
+    transform: translateX(4px);
   }
 
   .blog-link:hover .blog-title {
@@ -257,15 +268,19 @@ const blogSchema = {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    transition: transform 0.32s var(--ease-out-expo);
   }
 
   .blog-category {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--accent-text);
-    margin-bottom: 8px;
+    background-color: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 10px;
   }
 
   .blog-title {
@@ -333,7 +348,8 @@ const blogSchema = {
     .blog-link {
       grid-template-columns: 1fr;
       gap: 10px;
-      padding-block: 24px;
+      padding: 22px 12px;
+      margin-inline: -12px;
     }
 
     .blog-meta-col {

@@ -24,7 +24,7 @@ import { skillGroups, siteConfig } from '../data/portfolio';
       <div class="pillars-grid">
         {
           skillGroups.map((group) => (
-            <div class="pillar-card reveal">
+            <div class="pillar-card reveal" data-spotlight>
               <h4 class="pillar-title">{group.title}</h4>
               <p class="pillar-desc">{group.description}</p>
               <ul class="pillar-list">
@@ -92,7 +92,23 @@ import { skillGroups, siteConfig } from '../data/portfolio';
   .pillars-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 32px 48px;
+    gap: 24px;
+  }
+
+  .pillar-card {
+    padding: clamp(24px, 3vw, 32px);
+    border-radius: var(--radius-card);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card), var(--specular-top);
+    transition: transform 0.38s var(--ease-out-expo), box-shadow 0.38s var(--ease-out-expo),
+      border-color 0.32s var(--ease-apple);
+  }
+
+  .pillar-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover), var(--specular-top);
+    border-color: var(--border-strong);
   }
 
   .pillar-title {
@@ -111,30 +127,36 @@ import { skillGroups, siteConfig } from '../data/portfolio';
   }
 
   .pillar-list {
-    margin: 18px 0 0;
-    padding: 0;
+    margin: 20px 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--border-hairline);
     list-style: none;
     display: flex;
-    flex-direction: column;
-    gap: 7px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .pillar-list li {
-    font-size: 14px;
-    color: var(--text-tertiary);
-    padding-left: 14px;
-    position: relative;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pill-muted);
+    border: 1px solid var(--border-hairline);
+    transition: background-color 0.22s var(--ease-apple), color 0.22s var(--ease-apple),
+      border-color 0.22s var(--ease-apple), transform 0.24s var(--ease-spring);
   }
 
-  .pillar-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.62em;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background-color: var(--accent);
+  .pillar-card:hover .pillar-list li {
+    border-color: var(--border-strong);
+  }
+
+  .pillar-list li:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+    border-color: transparent;
+    transform: translateY(-1px);
   }
 
   @media (max-width: 820px) {

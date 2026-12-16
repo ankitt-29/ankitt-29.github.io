@@ -369,7 +369,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Modern Liferay',
     description:
       'Decoupled frontend experiences and extensions built around Liferay’s themeless, upgrade-friendly approach.',
-    items: ['Client extensions', 'Themeless architecture', 'React']
+    items: ['Client extensions', 'Themeless architecture', 'Liferay Objects', 'React']
   }
 ];
 

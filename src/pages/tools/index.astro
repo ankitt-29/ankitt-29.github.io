@@ -31,7 +31,7 @@ const collectionSchema = {
       <div class="tools-list">
         {
           visibleTools.map((tool) => (
-            <article class="tool-card">
+            <article class="tool-card reveal" data-spotlight>
               <div class="tool-top">
                 <div class="tool-meta">
                   <span class="tool-eyebrow">{tool.eyebrow}</span>
@@ -131,15 +131,18 @@ const collectionSchema = {
 
   .tool-card {
     border-radius: var(--radius-card);
-    background-color: var(--bg-secondary);
+    background-color: var(--bg-elevated);
     border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card), var(--specular-top);
     padding: clamp(24px, 4vw, 36px);
-    transition: border-color 0.25s var(--ease-apple), transform 0.3s var(--ease-out-expo);
+    transition: border-color 0.28s var(--ease-apple), box-shadow 0.35s var(--ease-out-expo),
+      transform 0.35s var(--ease-out-expo);
   }
 
   .tool-card:hover {
     border-color: var(--border-strong);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover), var(--specular-top);
+    transform: translateY(-4px);
   }
 
   .tool-meta {

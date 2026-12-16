@@ -2,49 +2,52 @@
 import { siteConfig } from '../data/portfolio';
 ---
 
-<section class="section section--bordered" id="contact" aria-labelledby="contact-heading">
-  <div class="container container--narrow contact-inner reveal">
-    <p class="eyebrow">{siteConfig.contactSection.eyebrow}</p>
-    <h2 class="contact-heading" id="contact-heading">{siteConfig.contactSection.heading}</h2>
-    <p class="contact-sub">{siteConfig.contactSection.subheadline}</p>
+<section class="section section--bordered contact-section" id="contact" aria-labelledby="contact-heading">
+  <div class="contact-glow" data-parallax="-0.08" aria-hidden="true"></div>
+  <div class="container container--narrow">
+    <div class="contact-card reveal" data-spotlight>
+      <p class="eyebrow">{siteConfig.contactSection.eyebrow}</p>
+      <h2 class="contact-heading" id="contact-heading">{siteConfig.contactSection.heading}</h2>
+      <p class="contact-sub">{siteConfig.contactSection.subheadline}</p>
 
-    <div class="contact-actions">
-      <a href={`mailto:${siteConfig.email}`} class="pill-btn pill-btn--primary">
-        {siteConfig.contactSection.primaryCta}
-      </a>
-      <button
-        type="button"
-        class="pill-btn pill-btn--secondary"
-        id="copy-email-btn"
-        data-email={siteConfig.email}
-      >
-        <span id="copy-email-label">Copy {siteConfig.email}</span>
-      </button>
+      <div class="contact-actions">
+        <a href={`mailto:${siteConfig.email}`} class="pill-btn pill-btn--primary">
+          {siteConfig.contactSection.primaryCta}
+        </a>
+        <button
+          type="button"
+          class="pill-btn pill-btn--secondary"
+          id="copy-email-btn"
+          data-email={siteConfig.email}
+        >
+          <span id="copy-email-label">Copy {siteConfig.email}</span>
+        </button>
+      </div>
+
+      {
+        siteConfig.socials.length > 0 && (
+          <div class="contact-socials" aria-label="Social profiles">
+            {siteConfig.socials.map((social, idx) => (
+              <>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link-arrow social-link"
+                >
+                  {social.label} <span class="chevron" aria-hidden="true">&rsaquo;</span>
+                </a>
+                {idx < siteConfig.socials.length - 1 && (
+                  <span class="sep" aria-hidden="true">
+                    /
+                  </span>
+                )}
+              </>
+            ))}
+          </div>
+        )
+      }
     </div>
-
-    {
-      siteConfig.socials.length > 0 && (
-        <div class="contact-socials" aria-label="Social profiles">
-          {siteConfig.socials.map((social, idx) => (
-            <>
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="link-arrow social-link"
-              >
-                {social.label} <span class="chevron" aria-hidden="true">&rsaquo;</span>
-              </a>
-              {idx < siteConfig.socials.length - 1 && (
-                <span class="sep" aria-hidden="true">
-                  /
-                </span>
-              )}
-            </>
-          ))}
-        </div>
-      )
-    }
   </div>
 </section>
 
@@ -77,11 +80,34 @@ import { siteConfig } from '../data/portfolio';
 </script>
 
 <style>
-  .contact-inner {
+  .contact-section {
+    overflow: hidden;
+  }
+
+  .contact-glow {
+    position: absolute;
+    width: clamp(320px, 48vw, 620px);
+    height: clamp(240px, 34vw, 420px);
+    left: 50%;
+    top: 50%;
+    margin-left: calc(clamp(320px, 48vw, 620px) / -2);
+    margin-top: calc(clamp(240px, 34vw, 420px) / -2);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+    filter: blur(48px);
+    pointer-events: none;
+  }
+
+  .contact-card {
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: clamp(36px, 6vw, 60px) clamp(24px, 5vw, 48px);
+    border-radius: calc(var(--radius-card) + 4px);
+    background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-secondary) 100%);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card), var(--specular-top);
   }
 
   .contact-heading {
