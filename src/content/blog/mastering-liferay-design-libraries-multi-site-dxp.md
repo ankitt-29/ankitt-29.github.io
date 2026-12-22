@@ -9,6 +9,30 @@ tags: ['Liferay DXP', 'Design Libraries', 'Style Books', 'Page Fragments', 'Page
 draft: false
 ---
 
+<figure class="video-showcase" id="demo-walkthrough">
+  <div class="video-bar">
+    <span class="video-badge">Interactive Walkthrough</span>
+    <span class="video-meta">27s · Liferay Design Storybook</span>
+  </div>
+  <div class="video-frame">
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      poster="/videos/liferay-design-storybook-poster.jpg"
+      width="2940"
+      height="1912"
+      aria-label="27-second walkthrough of Liferay Design Storybook inspecting fragments, switching Mobile Tablet and Desktop widths, comparing Midnight Dark and Meridian Light Style Books with WCAG contrast checks, and editing live Controls inside Liferay"
+    >
+      <source src="/videos/liferay-design-storybook-walkthrough.mp4" type="video/mp4" />
+      Your browser does not support embedded MP4 playback. <a href="/videos/liferay-design-storybook-walkthrough.mp4">Download the 27-second walkthrough</a>.
+    </video>
+  </div>
+  <figcaption>
+    <strong>See Design Libraries &amp; Style Books in action (27s):</strong> Inspect live Liferay fragments across Mobile, Tablet, and Desktop widths, compare <strong>Midnight Dark</strong>, <strong>Meridian Light</strong>, and low-contrast drafts side by side with real-time <code>WCAG AA/AAA</code> contrast checks, and edit fragment fields in place without creating throwaway pages.
+  </figcaption>
+</figure>
+
 If you have ever managed a multi-site Liferay DXP environment, such as a dozen regional websites under one corporate brand, you already know how fast visual consistency breaks down. One team tweaks a button color locally, another forgets to copy over an updated hero fragment, and six months later your central brand team is stuck applying the exact same CSS and layout fixes site by site.
 
 Site-scoped Style Books and Page Fragments work fine when a single site owns its own look and feel. Once you need shared visual standards across multiple sites, copying assets around stops scaling.
@@ -159,9 +183,9 @@ Before you roll Design Libraries out to a live multi-site estate, keep these doc
 
 ## Going Hands-On: A `customElement` Built on Design Libraries
 
-Reading about Design Libraries and Style Books is one thing; inspecting how your fragments and styles actually behave across viewports without touching live pages is another. To make that workflow easier, I built **[Liferay Design Storybook](https://github.com/ankitt-29/liferay-design-storybook)**, a Liferay **`customElement` Client Extension** built on top of Sites and Design Libraries that you drop directly onto a Liferay page.
+Reading about Design Libraries and Style Books is one thing; watching a live fragment adapt across themes, breakpoints, and WCAG contrast checks in real time is another (you can see it in the <a href="#demo-walkthrough">27-second walkthrough at the top of this guide</a>). To bring that workflow natively into Liferay, I built **[Liferay Design Storybook](https://github.com/ankitt-29/liferay-design-storybook)**, a Liferay **`customElement` Client Extension** wired to Sites and Design Libraries that runs directly on any Liferay page.
 
-Instead of spinning up throwaway test pages just to inspect a fragment or compare Style Books, the `customElement` gives you a safe, interactive preview right inside Liferay:
+Instead of building scratch pages every time you want to inspect a component or compare Style Books, the `customElement` gives your team a safe, interactive showroom right inside Liferay:
 
 - **Site and Design Library switching:** Choose either a Site or a Design Library to browse its fragments and Style Books in one place.
 - **Editable Site fragment previews:** Preview Site fragments and tweak their settings live inside the tool.
