@@ -44,7 +44,7 @@ Whenever I write a new guide on Liferay integrations, Java services, or workspac
 
 - Publishes it to `/blog` and `/blog/<slug>`
 - Updates category filters and reading time
-- Includes the URL in `/sitemap-index.xml` and `/rss.xml`
+- Includes the URL in `/sitemap.xml` and `/rss.xml`
 - Emits `BlogPosting` and `BreadcrumbList` structured data for search engines
 
 If you want the full walkthroughs for either tool mentioned above, you can read them on [Liferay Dev](https://liferay.dev/b/no-more-rebuild-and-redeploy-instant-hot-reload-for-liferay-react-client-extensions).

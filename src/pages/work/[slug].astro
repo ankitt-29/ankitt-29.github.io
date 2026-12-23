@@ -42,20 +42,42 @@ const breadcrumbSchema = {
   ]
 };
 
-const caseStudySchema = {
+const workGraphSchema = {
   '@context': 'https://schema.org',
-  '@type': 'CreativeWork',
-  '@id': `${pageUrl}#work`,
-  name: project.title,
-  description: project.tagline,
-  url: pageUrl,
-  isPartOf: { '@id': `${baseUrl}/#website` },
-  author: {
-    '@type': 'Person',
-    '@id': `${baseUrl}/#person`,
-    name: siteConfig.fullName,
-    url: `${baseUrl}/`
-  }
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${baseUrl}/#person`,
+      name: siteConfig.fullName,
+      url: `${baseUrl}/`
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: `${project.title} | ${siteConfig.fullName}`,
+      description: project.tagline,
+      inLanguage: 'en-US',
+      isPartOf: { '@id': `${baseUrl}/#website` },
+      breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+      mainEntity: { '@id': `${pageUrl}#work` }
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: breadcrumbSchema.itemListElement
+    },
+    {
+      '@type': 'CreativeWork',
+      '@id': `${pageUrl}#work`,
+      name: project.title,
+      description: project.tagline,
+      url: pageUrl,
+      mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+      isPartOf: { '@id': `${baseUrl}/#website` },
+      author: { '@id': `${baseUrl}/#person` }
+    }
+  ]
 };
 ---
 
@@ -63,7 +85,7 @@ const caseStudySchema = {
   title={`${project.title} | ${siteConfig.fullName}`}
   description={project.tagline}
   ogType="article"
-  structuredData={[breadcrumbSchema, caseStudySchema]}
+  structuredData={workGraphSchema}
 >
   <article class="case-study">
     <div class="container">

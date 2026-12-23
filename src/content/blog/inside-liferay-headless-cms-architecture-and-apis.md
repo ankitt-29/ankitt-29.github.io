@@ -1,6 +1,6 @@
 ---
 title: 'Inside Liferay’s New Headless CMS ("CMS 2.0"): Architecture, APIs, and What Actually Changed'
-seoTitle: 'Inside Liferay’s New Headless CMS ("CMS 2.0") | Ankit'
+seoTitle: 'Inside Liferay Headless CMS & Objects Guide | Ankit'
 description: 'Architecture, Spaces, Liferay Objects, /approved REST and GraphQL APIs, and quarterly rollout caveats for Liferay DXP’s headless CMS versus Classic CMS.'
 keywords: 'Liferay CMS 2.0, Liferay Headless CMS, Liferay Spaces, Liferay Objects, Classic CMS, /o/cms, /o/c, Liferay DXP 2026.Q3, LPD-17564, OAuth 2 Liferay'
 publishedAt: 2026-12-16T12:00:00Z

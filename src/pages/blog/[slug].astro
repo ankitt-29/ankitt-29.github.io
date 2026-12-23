@@ -24,10 +24,32 @@ const readTime = estimateReadingTime(post.body);
 
 const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
 const pageUrl = `${baseUrl}/blog/${post.id}/`;
+const video = post.data.video;
+const videoUrl = video ? new URL(video.src, `${baseUrl}/`).toString() : undefined;
+const posterUrl = video ? new URL(video.poster, `${baseUrl}/`).toString() : undefined;
+const articleImageUrl = posterUrl ?? `${baseUrl}/og-image.png`;
 
-const breadcrumbSchema = {
-  '@context': 'https://schema.org',
+function formatTimestamp(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+const personNode: Record<string, unknown> = {
+  '@type': 'Person',
+  '@id': `${baseUrl}/#person`,
+  name: siteConfig.fullName,
+  url: `${baseUrl}/`,
+  jobTitle: siteConfig.role
+};
+
+if (siteConfig.socials.length > 0) {
+  personNode.sameAs = siteConfig.socials.map((s) => s.href);
+}
+
+const breadcrumbNode = {
   '@type': 'BreadcrumbList',
+  '@id': `${pageUrl}#breadcrumb`,
   itemListElement: [
     {
       '@type': 'ListItem',
@@ -50,30 +72,89 @@ const breadcrumbSchema = {
   ]
 };
 
-const blogPostingSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
+const articleNode: Record<string, unknown> = {
+  '@type': 'TechArticle',
   '@id': `${pageUrl}#article`,
   headline: post.data.title,
   description: post.data.description,
+  image: articleImageUrl,
   datePublished: post.data.publishedAt.toISOString(),
   dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
+  inLanguage: 'en-US',
   url: pageUrl,
-  mainEntityOfPage: pageUrl,
+  mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
   isPartOf: { '@id': `${baseUrl}/#website` },
-  author: {
-    '@type': 'Person',
-    '@id': `${baseUrl}/#person`,
-    name: siteConfig.fullName,
-    url: `${baseUrl}/`
-  }
+  author: { '@id': `${baseUrl}/#person` },
+  publisher: { '@id': `${baseUrl}/#person` }
 };
 
 if (post.data.keywords) {
-  blogPostingSchema.keywords = post.data.keywords;
+  articleNode.keywords = post.data.keywords;
 } else if (post.data.tags.length > 0) {
-  blogPostingSchema.keywords = post.data.tags.join(', ');
+  articleNode.keywords = post.data.tags.join(', ');
 }
+
+const graphNodes: Record<string, unknown>[] = [
+  personNode,
+  {
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: post.data.seoTitle ?? `${post.data.title} | ${siteConfig.fullName}`,
+    description: post.data.description,
+    inLanguage: 'en-US',
+    isPartOf: { '@id': `${baseUrl}/#website` },
+    breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+    mainEntity: { '@id': video ? `${pageUrl}#video` : `${pageUrl}#article` }
+  },
+  breadcrumbNode,
+  articleNode
+];
+
+if (video && videoUrl && posterUrl) {
+  articleNode.video = { '@id': `${pageUrl}#video` };
+  const videoNode: Record<string, unknown> = {
+    '@type': 'VideoObject',
+    '@id': `${pageUrl}#video`,
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: posterUrl,
+    uploadDate: video.uploadDate,
+    duration: video.durationIso,
+    contentUrl: videoUrl,
+    embedUrl: `${pageUrl}#demo-walkthrough`,
+    encodingFormat: 'video/mp4',
+    width: video.width,
+    height: video.height,
+    inLanguage: 'en-US',
+    isFamilyFriendly: true,
+    creator: { '@id': `${baseUrl}/#person` },
+    author: { '@id': `${baseUrl}/#person` },
+    publisher: { '@id': `${baseUrl}/#person` },
+    potentialAction: {
+      '@type': 'SeekToAction',
+      target: `${pageUrl}?t={seek_to_second_number}`,
+      'startOffset-input': 'required name=seek_to_second_number'
+    }
+  };
+
+  if (video.chapters.length > 0) {
+    videoNode.hasPart = video.chapters.map((chapter) => ({
+      '@type': 'Clip',
+      name: chapter.label,
+      startOffset: chapter.startOffset,
+      endOffset: chapter.endOffset,
+      url: `${pageUrl}?t=${chapter.startOffset}`
+    }));
+  }
+
+  graphNodes.push(videoNode);
+}
+
+const blogGraphSchema = {
+  '@context': 'https://schema.org',
+  '@graph': graphNodes
+};
 ---
 
 <BaseLayout
@@ -81,8 +162,18 @@ if (post.data.keywords) {
   description={post.data.description}
   keywords={post.data.keywords}
   ogType="article"
+  ogImage={video?.poster}
+  ogImageWidth={video?.posterWidth}
+  ogImageHeight={video?.posterHeight}
+  ogImageAlt={video ? video.title : undefined}
+  ogVideo={
+    video && videoUrl
+      ? { url: videoUrl, type: 'video/mp4', width: video.width, height: video.height }
+      : undefined
+  }
+  preloadImage={video?.poster}
   canonicalUrl={post.data.canonicalUrl}
-  structuredData={[breadcrumbSchema, blogPostingSchema]}
+  structuredData={blogGraphSchema}
 >
   <article class="post-article">
     <div class="article-aura" aria-hidden="true"></div>
@@ -123,6 +214,50 @@ if (post.data.keywords) {
 
       <div class={hasToc ? 'article-body-grid' : 'article-body-single'}>
         <div class="article-main">
+          {
+            video && videoUrl && posterUrl && (
+              <figure class="video-showcase" id="demo-walkthrough">
+                <div class="video-bar">
+                  <span class="video-badge">{video.badge}</span>
+                  <span class="video-meta">{video.durationSeconds}s · {video.width}×{video.height}</span>
+                </div>
+                <div class="video-frame">
+                  <video
+                    id="walkthrough-video"
+                    controls
+                    playsinline
+                    preload="metadata"
+                    poster={posterUrl}
+                    width={video.width}
+                    height={video.height}
+                    aria-label={video.ariaLabel}
+                  >
+                    <source src={videoUrl} type="video/mp4" />
+                    Your browser does not support embedded MP4 playback.{' '}
+                    <a href={videoUrl}>Download the walkthrough video</a>.
+                  </video>
+                </div>
+                <figcaption>
+                  <p class="video-caption-text">{video.caption}</p>
+                  {video.chapters.length > 0 && (
+                    <nav class="video-chapters" aria-label="Video chapters">
+                      {video.chapters.map((chapter) => (
+                        <a
+                          href={`?t=${chapter.startOffset}#demo-walkthrough`}
+                          class="video-chapter-link"
+                          data-seek={chapter.startOffset}
+                        >
+                          <span class="video-chapter-time">{formatTimestamp(chapter.startOffset)}</span>
+                          <span>{chapter.label}</span>
+                        </a>
+                      ))}
+                    </nav>
+                  )}
+                </figcaption>
+              </figure>
+            )
+          }
+
           <div class="prose" id="article-prose">
             <Content />
           </div>
@@ -262,7 +397,53 @@ if (post.data.keywords) {
     cleanupTocObserver = () => observer.disconnect();
   }
 
-  document.addEventListener('astro:page-load', initArticleEnhancements);
+  function initVideoTimestamps() {
+    const videoEl = document.getElementById('walkthrough-video') as HTMLVideoElement | null;
+    if (!videoEl) return;
+
+    const seekTo = (seconds: number, autoplay = false) => {
+      if (!Number.isFinite(seconds) || seconds < 0) return;
+      const applySeek = () => {
+        const maxTime = Number.isFinite(videoEl.duration) ? Math.max(0, videoEl.duration - 0.1) : seconds;
+        videoEl.currentTime = Math.min(seconds, maxTime);
+        if (autoplay) {
+          videoEl.play().catch(() => {});
+        }
+      };
+      if (videoEl.readyState >= 1) {
+        applySeek();
+      } else {
+        videoEl.addEventListener('loadedmetadata', applySeek, { once: true });
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const tParam = params.get('t');
+    if (tParam !== null) {
+      const parsed = Number.parseFloat(tParam);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        seekTo(parsed, false);
+      }
+    }
+
+    document.querySelectorAll<HTMLAnchorElement>('.video-chapter-link[data-seek]').forEach((link) => {
+      if (link.dataset.bound) return;
+      link.dataset.bound = 'true';
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const seconds = Number.parseFloat(link.dataset.seek || '0');
+        seekTo(seconds, true);
+        const url = new URL(window.location.href);
+        url.searchParams.set('t', String(seconds));
+        history.replaceState(null, '', url.toString());
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    initArticleEnhancements();
+    initVideoTimestamps();
+  });
 </script>
 
 <style>
@@ -647,8 +828,8 @@ if (post.data.keywords) {
     border-bottom: none;
   }
 
-  .prose :global(.video-showcase) {
-    margin: 28px 0;
+  .video-showcase {
+    margin: 0 0 36px;
     border-radius: var(--radius-card-sm);
     background-color: var(--bg-elevated);
     border: 1px solid var(--border-hairline);
@@ -656,7 +837,7 @@ if (post.data.keywords) {
     overflow: hidden;
   }
 
-  .prose :global(.video-bar) {
+  .video-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -667,7 +848,7 @@ if (post.data.keywords) {
     font-size: 12px;
   }
 
-  .prose :global(.video-badge) {
+  .video-badge {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -677,7 +858,7 @@ if (post.data.keywords) {
     color: var(--accent-text);
   }
 
-  .prose :global(.video-badge::before) {
+  .video-badge::before {
     content: '';
     width: 7px;
     height: 7px;
@@ -686,25 +867,25 @@ if (post.data.keywords) {
     box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
-  .prose :global(.video-meta) {
+  .video-meta {
     font-family: var(--font-mono);
     font-size: 11.5px;
     color: var(--text-tertiary);
   }
 
-  .prose :global(.video-frame) {
+  .video-frame {
     background-color: #0d0d10;
     border-bottom: 1px solid var(--border-hairline);
   }
 
-  .prose :global(.video-showcase video) {
+  .video-showcase video {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 2940 / 1912;
   }
 
-  .prose :global(.video-showcase figcaption) {
+  .video-showcase figcaption {
     padding: 14px 18px;
     font-size: 14.5px;
     line-height: 1.55;
@@ -712,8 +893,44 @@ if (post.data.keywords) {
     background-color: var(--bg-secondary);
   }
 
-  .prose :global(.video-showcase figcaption strong) {
-    color: var(--text-primary);
+  .video-caption-text {
+    margin: 0;
+  }
+
+  .video-chapters {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .video-chapter-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-elevated);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    transition: border-color 0.2s var(--ease-apple), color 0.2s var(--ease-apple),
+      background-color 0.2s var(--ease-apple);
+  }
+
+  .video-chapter-link:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+    background-color: var(--bg-row-hover);
+  }
+
+  .video-chapter-time {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent-text);
   }
 
   .article-footer {

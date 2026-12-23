@@ -43,7 +43,6 @@ const breadcrumbSchema = {
 };
 
 const softwareSchema: Record<string, unknown> = {
-  '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   '@id': `${pageUrl}#software`,
   name: tool.schemaName ?? tool.name,
@@ -51,13 +50,9 @@ const softwareSchema: Record<string, unknown> = {
   operatingSystem: tool.operatingSystem ?? 'Cross-platform',
   description: tool.schemaDescription ?? tool.summary,
   url: pageUrl,
+  mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
   isPartOf: { '@id': `${baseUrl}/#website` },
-  author: {
-    '@type': 'Person',
-    '@id': `${baseUrl}/#person`,
-    name: siteConfig.fullName,
-    url: `${baseUrl}/`
-  }
+  author: { '@id': `${baseUrl}/#person` }
 };
 
 if (tool.softwareVersion) {
@@ -79,13 +74,42 @@ if (tool.isFree) {
     priceCurrency: 'USD'
   };
 }
+
+const toolGraphSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${baseUrl}/#person`,
+      name: siteConfig.fullName,
+      url: `${baseUrl}/`
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: tool.seoTitle ?? `${tool.title} | ${siteConfig.fullName}`,
+      description: tool.seoDescription ?? tool.summary,
+      inLanguage: 'en-US',
+      isPartOf: { '@id': `${baseUrl}/#website` },
+      breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+      mainEntity: { '@id': `${pageUrl}#software` }
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: breadcrumbSchema.itemListElement
+    },
+    softwareSchema
+  ]
+};
 ---
 
 <BaseLayout
   title={tool.seoTitle ?? `${tool.title} | ${siteConfig.fullName}`}
   description={tool.seoDescription ?? tool.summary}
   keywords={tool.keywords}
-  structuredData={[breadcrumbSchema, softwareSchema]}
+  structuredData={toolGraphSchema}
 >
   <article class="tool-detail">
     <div class="container container--narrow">

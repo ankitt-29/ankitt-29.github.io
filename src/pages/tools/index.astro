@@ -5,22 +5,44 @@ import { getPublishedTools, siteConfig } from '../../data/portfolio';
 const visibleTools = getPublishedTools();
 
 const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
+const pageUrl = `${baseUrl}/tools/`;
 
-const collectionSchema = {
+const toolsGraphSchema = {
   '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  '@id': `${baseUrl}/tools/#collection`,
-  name: siteConfig.toolsSection.seoTitle,
-  description: siteConfig.toolsSection.seoDescription,
-  url: `${baseUrl}/tools/`,
-  isPartOf: { '@id': `${baseUrl}/#website` }
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${baseUrl}/#person`,
+      name: siteConfig.fullName,
+      url: `${baseUrl}/`
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+        { '@type': 'ListItem', position: 2, name: 'Tools', item: pageUrl }
+      ]
+    },
+    {
+      '@type': 'CollectionPage',
+      '@id': `${pageUrl}#collection`,
+      name: siteConfig.toolsSection.seoTitle,
+      description: siteConfig.toolsSection.seoDescription,
+      url: pageUrl,
+      inLanguage: 'en-US',
+      isPartOf: { '@id': `${baseUrl}/#website` },
+      breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+      author: { '@id': `${baseUrl}/#person` }
+    }
+  ]
 };
 ---
 
 <BaseLayout
   title={siteConfig.toolsSection.seoTitle}
   description={siteConfig.toolsSection.seoDescription}
-  structuredData={collectionSchema}
+  structuredData={toolsGraphSchema}
 >
   <section class="tools-index">
     <div class="container">

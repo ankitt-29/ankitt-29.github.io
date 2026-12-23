@@ -1,0 +1,24 @@
+# Ankit Hadiyal
+
+> Liferay and Java Developer focused on enterprise portals, custom extensions, and system integrations for client delivery.
+
+## Core Focus
+- **Current Role:** Associate Consultant at Aixtor Technologies (July 2025 to present), building modern Liferay DXP solutions with client extensions, themeless architecture, Liferay Objects, headless APIs, and third-party integrations.
+- **Previous Role:** Software Engineer at Stockfish Technology (June 2023 to July 2025), focused on OSGi development, portal customization, custom themes, hooks, content, and API integrations.
+- **Profiles:** [GitHub](https://github.com/ankitt-29) | [LinkedIn](https://www.linkedin.com/in/ankit-hadiyal)
+
+## Main Pages
+- [Portfolio Home](https://ankitt-29.github.io/)
+- [Tools Index](https://ankitt-29.github.io/tools/)
+- [Writing & Guides](https://ankitt-29.github.io/blog/)
+- [RSS Feed](https://ankitt-29.github.io/rss.xml)
+
+## Liferay Developer Tools
+- [Instant hot reload for Liferay React client extensions (liferay-cx-hmr-setup)](https://ankitt-29.github.io/tools/liferay-cx-hmr-setup/): npm CLI that configures Vite HMR, conflict-free ports, CORS, and external runtime imports across Liferay React client extension workspaces.
+- [Deploy Liferay OSGi modules in dependency order (liferay-ordered-deploy)](https://ankitt-29.github.io/tools/liferay-ordered-deploy/): Gradle plugin that maps OSGi bundle dependencies, deploys in waves, and verifies bundle status via the Gogo shell.
+
+## Engineering Guides & Demo Walkthroughs
+- [Mastering Liferay Design Libraries: How to Share Style Books, Fragments, and Page Templates Across Sites](https://ankitt-29.github.io/blog/mastering-liferay-design-libraries-multi-site-dxp/): Covers LPD-57283, Style Books, Page Fragments, Content Page Templates, and includes a 27-second interactive walkthrough video of the Liferay Design Storybook `customElement`.
+- [Inside Liferay's New Headless CMS ("CMS 2.0"): Architecture, APIs, and What Actually Changed](https://ankitt-29.github.io/blog/inside-liferay-headless-cms-architecture-and-apis/): Deep-dive on Spaces, Liferay Objects, Classic CMS comparison, and `/approved` REST and GraphQL endpoints.
+- [Theme vs. Theme-Less Architecture in Liferay: A Practical Guide for Modern Liferay Development](https://ankitt-29.github.io/blog/moving-beyond-traditional-liferay-themes-themeless-architecture/): Architectural comparison of OSGi themes vs. `themeCSS`, `globalCSS`, `globalJS`, Style Books, and Master Page Templates.
+- [Turning Repetitive Liferay Friction Into One-Command Tools](https://ankitt-29.github.io/blog/turning-repetitive-liferay-friction-into-one-command-tools/): How everyday React CX and OSGi deployment bottlenecks led to two developer CLI tools.

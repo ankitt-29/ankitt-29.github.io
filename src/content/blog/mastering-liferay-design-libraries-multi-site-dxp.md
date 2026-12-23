@@ -7,31 +7,35 @@ publishedAt: 2026-12-17
 category: 'Liferay'
 tags: ['Liferay DXP', 'Design Libraries', 'Style Books', 'Page Fragments', 'Page Templates']
 draft: false
+video:
+  src: '/videos/liferay-design-storybook-walkthrough.mp4'
+  poster: '/videos/liferay-design-storybook-poster.jpg'
+  title: 'Liferay Design Storybook: Preview Fragments and Compare Style Books'
+  description: '27-second walkthrough of the Liferay Design Storybook customElement inspecting fragments across Mobile, Tablet, and Desktop widths, comparing Midnight Dark and Meridian Light Style Books with live WCAG contrast checks, and editing fields in place.'
+  badge: 'Interactive Walkthrough'
+  caption: 'See Design Libraries and Style Books in action (27s): Inspect live Liferay fragments across Mobile, Tablet, and Desktop widths, compare Midnight Dark, Meridian Light, and low-contrast drafts side by side with real-time WCAG AA/AAA contrast checks, and edit fragment fields in place without creating throwaway pages.'
+  ariaLabel: '27-second walkthrough of Liferay Design Storybook inspecting fragments, switching Mobile Tablet and Desktop widths, comparing Midnight Dark and Meridian Light Style Books with WCAG contrast checks, and editing live Controls inside Liferay'
+  uploadDate: '2026-12-22T23:36:00+05:30'
+  durationSeconds: 27
+  durationIso: 'PT27S'
+  width: 2940
+  height: 1912
+  posterWidth: 1600
+  posterHeight: 1041
+  chapters:
+    - startOffset: 0
+      endOffset: 7
+      label: 'Fragment catalog & live controls'
+    - startOffset: 7
+      endOffset: 14
+      label: 'Style Book & viewport switching'
+    - startOffset: 14
+      endOffset: 21
+      label: 'Side-by-side WCAG contrast diff'
+    - startOffset: 21
+      endOffset: 27
+      label: 'In-place content edits'
 ---
-
-<figure class="video-showcase" id="demo-walkthrough">
-  <div class="video-bar">
-    <span class="video-badge">Interactive Walkthrough</span>
-    <span class="video-meta">27s · Liferay Design Storybook</span>
-  </div>
-  <div class="video-frame">
-    <video
-      controls
-      playsinline
-      preload="metadata"
-      poster="/videos/liferay-design-storybook-poster.jpg"
-      width="2940"
-      height="1912"
-      aria-label="27-second walkthrough of Liferay Design Storybook inspecting fragments, switching Mobile Tablet and Desktop widths, comparing Midnight Dark and Meridian Light Style Books with WCAG contrast checks, and editing live Controls inside Liferay"
-    >
-      <source src="/videos/liferay-design-storybook-walkthrough.mp4" type="video/mp4" />
-      Your browser does not support embedded MP4 playback. <a href="/videos/liferay-design-storybook-walkthrough.mp4">Download the 27-second walkthrough</a>.
-    </video>
-  </div>
-  <figcaption>
-    <strong>See Design Libraries &amp; Style Books in action (27s):</strong> Inspect live Liferay fragments across Mobile, Tablet, and Desktop widths, compare <strong>Midnight Dark</strong>, <strong>Meridian Light</strong>, and low-contrast drafts side by side with real-time <code>WCAG AA/AAA</code> contrast checks, and edit fragment fields in place without creating throwaway pages.
-  </figcaption>
-</figure>
 
 If you have ever managed a multi-site Liferay DXP environment, such as a dozen regional websites under one corporate brand, you already know how fast visual consistency breaks down. One team tweaks a button color locally, another forgets to copy over an updated hero fragment, and six months later your central brand team is stuck applying the exact same CSS and layout fixes site by site.
 

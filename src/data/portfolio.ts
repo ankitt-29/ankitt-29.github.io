@@ -119,7 +119,7 @@ export const siteConfig = {
     homeSubheadline:
       'Architecture guides and practical notes on modern Liferay DXP.',
     pageTitle: 'Writing',
-    seoTitle: 'Liferay & Java Engineering Blog & Notes | Ankit Hadiyal',
+    seoTitle: 'Liferay DXP & Java Engineering Blog | Ankit Hadiyal',
     pageDescription:
       'Practical engineering notes and technical guides on Liferay DXP, Java integrations, OSGi deployment, and client extensions written by Ankit Hadiyal.'
   },

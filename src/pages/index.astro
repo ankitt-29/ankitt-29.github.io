@@ -9,11 +9,14 @@ import SelectedWork from '../components/SelectedWork.astro';
 import AboutCraft from '../components/AboutCraft.astro';
 import ExperienceList from '../components/ExperienceList.astro';
 import ContactSection from '../components/ContactSection.astro';
-import { projects, siteConfig } from '../data/portfolio';
+import { projects, siteConfig, skillGroups } from '../data/portfolio';
 
 const baseUrl = (Astro.site ?? new URL(siteConfig.siteUrl)).toString().replace(/\/$/, '');
 const optimizedAvatar = await getImage({ src: ankitAvatar, width: 700, height: 700 });
 const personImageUrl = new URL(optimizedAvatar.src, baseUrl).toString();
+const knowsAbout = Array.from(
+  new Set(['Liferay DXP', 'Java', ...skillGroups.flatMap((group) => group.items)])
+);
 
 const personNode: Record<string, unknown> = {
   '@type': 'Person',
@@ -23,6 +26,7 @@ const personNode: Record<string, unknown> = {
   jobTitle: siteConfig.role,
   description: siteConfig.hero.subheadline,
   image: personImageUrl,
+  knowsAbout,
   worksFor: {
     '@type': 'Organization',
     name: siteConfig.company
@@ -42,17 +46,21 @@ const homepageGraphSchema = {
       name: `${siteConfig.fullName} | Portfolio`,
       url: `${baseUrl}/`,
       description: siteConfig.seo.description,
+      inLanguage: 'en-US',
       publisher: { '@id': `${baseUrl}/#person` }
     },
     {
       '@type': 'ProfilePage',
-      '@id': `${baseUrl}/#profile`,
+      '@id': `${baseUrl}/#webpage`,
       url: `${baseUrl}/`,
       name: siteConfig.seo.title,
       description: siteConfig.seo.description,
+      inLanguage: 'en-US',
       isPartOf: { '@id': `${baseUrl}/#website` },
-      mainEntity: personNode
-    }
+      about: { '@id': `${baseUrl}/#person` },
+      mainEntity: { '@id': `${baseUrl}/#person` }
+    },
+    personNode
   ]
 };
 ---
@@ -60,6 +68,7 @@ const homepageGraphSchema = {
 <BaseLayout
   title={siteConfig.seo.title}
   description={siteConfig.seo.description}
+  preloadImage={optimizedAvatar.src}
   structuredData={homepageGraphSchema}
 >
   <Hero />

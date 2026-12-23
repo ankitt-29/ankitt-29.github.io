@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import SEO from '../components/SEO.astro';
+import SEO, { type OgVideo } from '../components/SEO.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -10,7 +10,12 @@ interface Props {
   description?: string;
   keywords?: string;
   ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
+  ogVideo?: OgVideo;
+  preloadImage?: string;
   canonicalUrl?: string;
   noindex?: boolean;
   googleSiteVerification?: string;
@@ -22,7 +27,12 @@ const {
   description,
   keywords,
   ogImage,
+  ogImageWidth,
+  ogImageHeight,
+  ogImageAlt,
   ogType,
+  ogVideo,
+  preloadImage,
   canonicalUrl,
   noindex = false,
   googleSiteVerification,
@@ -38,7 +48,12 @@ const {
       description={description}
       keywords={keywords}
       ogImage={ogImage}
+      ogImageWidth={ogImageWidth}
+      ogImageHeight={ogImageHeight}
+      ogImageAlt={ogImageAlt}
       ogType={ogType}
+      ogVideo={ogVideo}
+      preloadImage={preloadImage}
       canonicalUrl={canonicalUrl}
       noindex={noindex}
       googleSiteVerification={googleSiteVerification}
