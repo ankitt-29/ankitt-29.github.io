@@ -1,9 +1,10 @@
 ---
 title: 'Mastering Liferay Design Libraries: How to Share Style Books, Fragments, and Page Templates Across Sites'
-seoTitle: 'Mastering Liferay Design Libraries (LPD-57283) | Ankit'
+seoTitle: 'Liferay Design Libraries (LPD-57283) | Ankit Hadiyal'
 description: 'How Liferay DXP Design Libraries (LPD-57283) share Style Books, Page Fragments, Content Page Templates, and custom tokens across sites in 2026.Q3 and 2026.Q4.'
 keywords: 'Liferay Design Libraries, LPD-57283, Liferay Style Books, Liferay Page Fragments, Content Page Templates, LPD-96750, LPD-80283, Liferay DXP 2026.Q4, Design Packs'
 publishedAt: 2026-12-17
+updatedAt: 2026-12-22
 category: 'Liferay'
 tags: ['Liferay DXP', 'Design Libraries', 'Style Books', 'Page Fragments', 'Page Templates']
 draft: false

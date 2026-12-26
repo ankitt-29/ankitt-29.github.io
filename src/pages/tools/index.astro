@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublishedTools, siteConfig } from '../../data/portfolio';
+import { getPersonSameAs, getPublishedTools, siteConfig } from '../../data/portfolio';
 
 const visibleTools = getPublishedTools();
 
@@ -14,7 +14,9 @@ const toolsGraphSchema = {
       '@type': 'Person',
       '@id': `${baseUrl}/#person`,
       name: siteConfig.fullName,
-      url: `${baseUrl}/`
+      url: `${baseUrl}/`,
+      jobTitle: siteConfig.role,
+      sameAs: getPersonSameAs()
     },
     {
       '@type': 'BreadcrumbList',

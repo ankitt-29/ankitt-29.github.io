@@ -1,6 +1,6 @@
 ---
 title: 'Theme vs. Theme-Less Architecture in Liferay: A Practical Guide for Modern Liferay Development'
-seoTitle: 'Theme vs. Theme-Less Architecture in Liferay | Ankit'
+seoTitle: 'Theme vs. Theme-Less Architecture in Liferay | Ankit Hadiyal'
 description: 'Compare Liferay traditional OSGi themes with Theme-Less Architecture using Client Extensions, Style Books, Master Pages, and the 5-layer page design stack.'
 keywords: 'Theme vs Theme-Less Architecture, Liferay Theme-Less Architecture, Liferay Client Extensions, themeCSS, globalCSS, globalJS, Style Books, Master Page Templates, Liferay DXP'
 publishedAt: 2026-12-15

@@ -23,24 +23,39 @@ const visibleTools = getPublishedTools();
         visibleTools.map((tool) => {
           const shortType = tool.eyebrow.split('·')[0].trim();
           const shortDate = tool.publishedAt.split('·')[0].trim();
+          const liferayDevLink = tool.links.find((link) => link.href.includes('liferay.dev'));
           return (
             <article class="tool-card reveal" data-spotlight>
-              <a href={`/tools/${tool.slug}/`} class="tool-card-link">
+              <div class="tool-card-body">
                 <div class="tool-meta">
                   <span class="tool-eyebrow">{shortType}</span>
                   <span class="tool-date">{shortDate}</span>
                 </div>
 
                 <h3 class="tool-title" transition:name={`tool-title-${tool.slug}`}>
-                  {tool.title}
+                  <a href={`/tools/${tool.slug}/`} class="tool-title-link">
+                    {tool.title}
+                  </a>
                 </h3>
 
                 <p class="tool-summary">{tool.summary}</p>
 
-                <span class="link-arrow tool-detail-link">
-                  View details <span class="chevron" aria-hidden="true">&rsaquo;</span>
-                </span>
-              </a>
+                <div class="tool-card-footer">
+                  <a href={`/tools/${tool.slug}/`} class="link-arrow tool-detail-link">
+                    View details <span class="chevron" aria-hidden="true">&rsaquo;</span>
+                  </a>
+                  {liferayDevLink && (
+                    <a
+                      href={liferayDevLink.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="tool-external-link"
+                    >
+                      Read on liferay.dev <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  )}
+                </div>
+              </div>
             </article>
           );
         })
@@ -90,19 +105,15 @@ const visibleTools = getPublishedTools();
     border-color: var(--border-strong);
   }
 
-  .tool-card-link {
+  .tool-card-body {
     display: flex;
     flex-direction: column;
     height: 100%;
     padding: 26px;
   }
 
-  .tool-card-link:hover .tool-title {
+  .tool-title-link:hover {
     color: var(--accent-text);
-  }
-
-  .tool-card-link:hover .chevron {
-    transform: translateX(3px);
   }
 
   .tool-meta {
@@ -150,11 +161,32 @@ const visibleTools = getPublishedTools();
     flex: 1;
   }
 
-  .tool-detail-link {
+  .tool-card-footer {
     margin-top: 22px;
     padding-top: 16px;
     border-top: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+
+  .tool-detail-link {
     font-size: 15px;
+  }
+
+  .tool-external-link {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: color 0.2s var(--ease-apple);
+  }
+
+  .tool-external-link:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   @media (max-width: 960px) {
@@ -168,7 +200,7 @@ const visibleTools = getPublishedTools();
       grid-template-columns: 1fr;
     }
 
-    .tool-card-link {
+    .tool-card-body {
       padding: 22px;
     }
   }

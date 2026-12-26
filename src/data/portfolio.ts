@@ -7,6 +7,10 @@ export interface ToolSection {
   label: string;
   text: string;
   bullets?: ToolBullet[];
+  codeSnippet?: {
+    label?: string;
+    code: string;
+  };
 }
 
 export interface CommunityTool {
@@ -32,6 +36,7 @@ export interface CommunityTool {
   tags: string[];
   sections: ToolSection[];
   links: { label: string; href: string; primary?: boolean }[];
+  relatedPost?: { label: string; href: string };
 }
 
 export interface Project {
@@ -150,6 +155,10 @@ export const siteConfig = {
     { label: 'GitHub', href: 'https://github.com/ankitt-29' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ankit-hadiyal' }
   ] as SocialLink[],
+  extraSameAs: [
+    'https://plugins.gradle.org/u/ankithadiyal91',
+    'https://www.npmjs.com/~ankit-hadiyal'
+  ] as string[],
   navLinks: [
     { label: 'Work', href: '/#work' },
     { label: 'Blog', href: '/blog/' },
@@ -176,7 +185,6 @@ export const communityTools: CommunityTool[] = [
     publishedAt: 'August 2026 · v1.0.4',
     datePublished: '2026-08-01',
     softwareVersion: '1.0.4',
-    operatingSystem: 'Cross-platform',
     codeRepository: 'https://github.com/ankitt-29/liferay-cx-hmr-setup',
     isFree: true,
     command: 'npx liferay-cx-hmr-setup',
@@ -209,7 +217,11 @@ export const communityTools: CommunityTool[] = [
         label: 'Source on GitHub',
         href: 'https://github.com/ankitt-29/liferay-cx-hmr-setup'
       }
-    ]
+    ],
+    relatedPost: {
+      label: 'Turning Repetitive Liferay Friction Into One-Command Tools',
+      href: '/blog/turning-repetitive-liferay-friction-into-one-command-tools/'
+    }
   },
   {
     slug: 'liferay-ordered-deploy',
@@ -226,7 +238,6 @@ export const communityTools: CommunityTool[] = [
     publishedAt: 'July 2026 · v1.0.2',
     datePublished: '2026-07-06',
     softwareVersion: '1.0.2',
-    operatingSystem: 'Cross-platform',
     codeRepository: 'https://github.com/ankitt-29/liferay-ordered-deploy',
     isFree: true,
     command: './gradlew deployOrdered',
@@ -242,7 +253,11 @@ export const communityTools: CommunityTool[] = [
       },
       {
         label: 'Setup and limits',
-        text: "Enable the Gogo shell and set your Liferay home directory in your Gradle properties. It does not support Gradle's configuration cache."
+        text: "Enable the Gogo shell and set your Liferay home directory in your Gradle properties. It does not support Gradle's configuration cache.",
+        codeSnippet: {
+          label: 'build.gradle',
+          code: "plugins {\n  id 'io.github.ankitt-29.deploy-ordered' version '1.0.2'\n}"
+        }
       }
     ],
     links: [
@@ -259,7 +274,11 @@ export const communityTools: CommunityTool[] = [
         label: 'Gradle Plugin Portal',
         href: 'https://plugins.gradle.org/plugin/io.github.ankitt-29.deploy-ordered'
       }
-    ]
+    ],
+    relatedPost: {
+      label: 'Turning Repetitive Liferay Friction Into One-Command Tools',
+      href: '/blog/turning-repetitive-liferay-friction-into-one-command-tools/'
+    }
   },
   {
     slug: 'liferay-design-storybook',
@@ -350,6 +369,10 @@ export const communityTools: CommunityTool[] = [
 
 export function getPublishedTools(): CommunityTool[] {
   return communityTools.filter((tool) => !tool.draft);
+}
+
+export function getPersonSameAs(): string[] {
+  return [...siteConfig.socials.map((s) => s.href), ...siteConfig.extraSameAs];
 }
 
 /**

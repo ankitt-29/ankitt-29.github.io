@@ -5,7 +5,7 @@
 ## Core Focus
 - **Current Role:** Associate Consultant at Aixtor Technologies (July 2025 to present), building modern Liferay DXP solutions with client extensions, themeless architecture, Liferay Objects, headless APIs, and third-party integrations.
 - **Previous Role:** Software Engineer at Stockfish Technology (June 2023 to July 2025), focused on OSGi development, portal customization, custom themes, hooks, content, and API integrations.
-- **Profiles:** [GitHub](https://github.com/ankitt-29) | [LinkedIn](https://www.linkedin.com/in/ankit-hadiyal)
+- **Profiles:** [GitHub](https://github.com/ankitt-29) | [LinkedIn](https://www.linkedin.com/in/ankit-hadiyal) | [Gradle Plugin Portal](https://plugins.gradle.org/u/ankithadiyal91) | [npm](https://www.npmjs.com/~ankit-hadiyal)
 
 ## Main Pages
 - [Portfolio Home](https://ankitt-29.github.io/)

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublishedTools, siteConfig } from '../../data/portfolio';
+import { getPersonSameAs, getPublishedTools, siteConfig } from '../../data/portfolio';
 
 export function getStaticPaths() {
   const visibleTools = getPublishedTools();
@@ -47,7 +47,6 @@ const softwareSchema: Record<string, unknown> = {
   '@id': `${pageUrl}#software`,
   name: tool.schemaName ?? tool.name,
   applicationCategory: 'DeveloperApplication',
-  operatingSystem: tool.operatingSystem ?? 'Cross-platform',
   description: tool.schemaDescription ?? tool.summary,
   url: pageUrl,
   mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
@@ -55,14 +54,18 @@ const softwareSchema: Record<string, unknown> = {
   author: { '@id': `${baseUrl}/#person` }
 };
 
+if (tool.operatingSystem) {
+  softwareSchema.operatingSystem = tool.operatingSystem;
+}
 if (tool.softwareVersion) {
   softwareSchema.softwareVersion = tool.softwareVersion;
 }
 if (tool.datePublished) {
   softwareSchema.datePublished = tool.datePublished;
 }
-if (tool.schemaKeywords) {
-  softwareSchema.keywords = tool.schemaKeywords;
+const softwareKeywords = tool.schemaKeywords ?? tool.keywords;
+if (softwareKeywords) {
+  softwareSchema.keywords = softwareKeywords;
 }
 if (tool.codeRepository) {
   softwareSchema.codeRepository = tool.codeRepository;
@@ -82,7 +85,9 @@ const toolGraphSchema = {
       '@type': 'Person',
       '@id': `${baseUrl}/#person`,
       name: siteConfig.fullName,
-      url: `${baseUrl}/`
+      url: `${baseUrl}/`,
+      jobTitle: siteConfig.role,
+      sameAs: getPersonSameAs()
     },
     {
       '@type': 'WebPage',
@@ -122,7 +127,9 @@ const toolGraphSchema = {
       <header class="td-header">
         <div class="td-meta">
           <span class="td-eyebrow">{tool.eyebrow}</span>
-          <span class="td-date">{tool.publishedAt}</span>
+          <span class="td-date">
+            {tool.isFree ? `Free · ${tool.publishedAt}` : tool.publishedAt}
+          </span>
         </div>
 
         <h1 class="td-title" transition:name={`tool-title-${tool.slug}`}>
@@ -174,6 +181,22 @@ const toolGraphSchema = {
                   ))}
                 </ul>
               )}
+              {section.codeSnippet && (
+                <div class="td-snippet">
+                  <div class="td-snippet-bar">
+                    <span class="td-snippet-label">{section.codeSnippet.label ?? 'Snippet'}</span>
+                    <button
+                      type="button"
+                      class="copy-cmd-btn"
+                      data-copy-cmd={section.codeSnippet.code}
+                      aria-label={`Copy ${section.codeSnippet.label ?? 'code'} snippet`}
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <pre class="td-snippet-pre"><code>{section.codeSnippet.code}</code></pre>
+                </div>
+              )}
             </section>
           ))
         }
@@ -185,6 +208,17 @@ const toolGraphSchema = {
             {tool.tags.map((tag) => (
               <span class="td-tag">{tag}</span>
             ))}
+          </div>
+        )
+      }
+
+      {
+        tool.relatedPost && (
+          <div class="td-related">
+            <span class="eyebrow">Related Post</span>
+            <a href={tool.relatedPost.href} class="link-arrow td-related-link">
+              {tool.relatedPost.label} <span class="chevron" aria-hidden="true">&rsaquo;</span>
+            </a>
           </div>
         )
       }
@@ -383,11 +417,55 @@ const toolGraphSchema = {
     font-weight: 600;
   }
 
+  .td-snippet {
+    margin-top: 18px;
+    border-radius: 12px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-hairline);
+    overflow: hidden;
+  }
+
+  .td-snippet-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 11px 8px 16px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .td-snippet-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .td-snippet-pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+
   .td-tags {
     margin-top: 36px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .td-related {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .td-related-link {
+    font-size: 16px;
+    font-weight: 500;
   }
 
   .td-tag {

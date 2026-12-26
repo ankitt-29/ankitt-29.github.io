@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { siteConfig } from '../../data/portfolio';
+import { getPersonSameAs, siteConfig } from '../../data/portfolio';
 import { estimateReadingTime, formatPostDate, getPublishedPosts } from '../../utils/blog';
 
 const posts = await getPublishedPosts();
@@ -17,7 +17,8 @@ const blogGraphSchema = {
       '@id': `${baseUrl}/#person`,
       name: siteConfig.fullName,
       url: `${baseUrl}/`,
-      sameAs: siteConfig.socials.map((s) => s.href)
+      jobTitle: siteConfig.role,
+      sameAs: getPersonSameAs()
     },
     {
       '@type': 'BreadcrumbList',
