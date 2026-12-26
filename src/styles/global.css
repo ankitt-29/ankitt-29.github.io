@@ -153,7 +153,7 @@ button {
 
 .section {
   position: relative;
-  padding-block: clamp(72px, 10vw, 128px);
+  padding-block: clamp(54px, 7.5vw, 96px);
 }
 
 .section--tinted {

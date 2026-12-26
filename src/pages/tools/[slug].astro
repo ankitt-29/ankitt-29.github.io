@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyCommand from '../../components/CopyCommand.astro';
 import { getPersonSameAs, getPublishedTools, siteConfig } from '../../data/portfolio';
 
 export function getStaticPaths() {
@@ -138,16 +139,8 @@ const toolGraphSchema = {
 
         <p class="td-summary">{tool.summary}</p>
 
-        <div class="td-command-bar">
-          <code class="td-command">{tool.command}</code>
-          <button
-            type="button"
-            class="copy-cmd-btn"
-            data-copy-cmd={tool.command}
-            aria-label={`Copy command ${tool.command}`}
-          >
-            Copy
-          </button>
+        <div class="td-command-wrap">
+          <CopyCommand command={tool.command} variant="secondary" />
         </div>
 
         <div class="td-links">
@@ -240,33 +233,6 @@ const toolGraphSchema = {
   </article>
 </BaseLayout>
 
-<script>
-  function initToolDetailCopy() {
-    document.querySelectorAll<HTMLButtonElement>('.copy-cmd-btn').forEach((btn) => {
-      if (btn.dataset.bound) return;
-      btn.dataset.bound = 'true';
-
-      const cmd = btn.dataset.copyCmd || '';
-      let timer: number | undefined;
-
-      btn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(cmd);
-          btn.textContent = 'Copied';
-          window.clearTimeout(timer);
-          timer = window.setTimeout(() => {
-            btn.textContent = 'Copy';
-          }, 1800);
-        } catch {
-          btn.textContent = 'Copy';
-        }
-      });
-    });
-  }
-
-  document.addEventListener('astro:page-load', initToolDetailCopy);
-</script>
-
 <style>
   .tool-detail {
     padding-block: 36px clamp(72px, 10vw, 128px);
@@ -334,42 +300,8 @@ const toolGraphSchema = {
     color: var(--text-secondary);
   }
 
-  .td-command-bar {
+  .td-command-wrap {
     margin-top: 24px;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    max-width: 100%;
-    padding: 9px 11px 9px 16px;
-    border-radius: 12px;
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border-hairline);
-  }
-
-  .td-command {
-    font-family: var(--font-mono);
-    font-size: 13.5px;
-    color: var(--text-primary);
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-
-  .copy-cmd-btn {
-    flex-shrink: 0;
-    padding: 5px 12px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-hairline);
-    background-color: var(--bg-elevated);
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color 0.2s var(--ease-apple), border-color 0.2s var(--ease-apple);
-  }
-
-  .copy-cmd-btn:hover {
-    color: var(--text-primary);
-    border-color: var(--border-strong);
   }
 
   .td-links {

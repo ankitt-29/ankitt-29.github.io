@@ -100,7 +100,7 @@ export const siteConfig = {
     eyebrow: '',
     headline: 'Enterprise Liferay portals, built cleanly from the inside out',
     subheadline:
-      'I build enterprise portals, custom extensions, and system integrations for client delivery.',
+      'I build Liferay portals and integrations in Java, and tools that take manual steps out of Liferay development.',
     primaryCta: 'See my work',
     secondaryCta: 'Get in touch'
   },
@@ -386,7 +386,7 @@ export const skillGroups: SkillGroup[] = [
     title: 'Traditional Liferay',
     description:
       'Building modular backend extensions and portal customizations inside Liferay’s OSGi architecture.',
-    items: ['OSGi modules', 'Portal customization', 'Gradle workspaces']
+    items: ['Java', 'OSGi modules', 'Portal customization', 'Gradle workspaces']
   },
   {
     title: 'Modern Liferay',

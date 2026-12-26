@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyCommand from '../../components/CopyCommand.astro';
 import { getPersonSameAs, getPublishedTools, siteConfig } from '../../data/portfolio';
 
 const visibleTools = getPublishedTools();
@@ -72,16 +73,8 @@ const toolsGraphSchema = {
 
                 <p class="tool-summary">{tool.summary}</p>
 
-                <div class="tool-command-bar">
-                  <code class="tool-command">{tool.command}</code>
-                  <button
-                    type="button"
-                    class="copy-cmd-btn"
-                    data-copy-cmd={tool.command}
-                    aria-label={`Copy command ${tool.command}`}
-                  >
-                    Copy
-                  </button>
+                <div class="tool-command-wrap">
+                  <CopyCommand command={tool.command} variant="elevated" />
                 </div>
               </div>
 
@@ -103,33 +96,6 @@ const toolsGraphSchema = {
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  function initToolsIndexCopy() {
-    document.querySelectorAll<HTMLButtonElement>('.copy-cmd-btn').forEach((btn) => {
-      if (btn.dataset.bound) return;
-      btn.dataset.bound = 'true';
-
-      const cmd = btn.dataset.copyCmd || '';
-      let timer: number | undefined;
-
-      btn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(cmd);
-          btn.textContent = 'Copied';
-          window.clearTimeout(timer);
-          timer = window.setTimeout(() => {
-            btn.textContent = 'Copy';
-          }, 1800);
-        } catch {
-          btn.textContent = 'Copy';
-        }
-      });
-    });
-  }
-
-  document.addEventListener('astro:page-load', initToolsIndexCopy);
-</script>
 
 <style>
   .tools-index {
@@ -215,42 +181,8 @@ const toolsGraphSchema = {
     color: var(--text-secondary);
   }
 
-  .tool-command-bar {
+  .tool-command-wrap {
     margin-top: 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    max-width: 100%;
-    padding: 8px 10px 8px 16px;
-    border-radius: 12px;
-    background-color: var(--bg-elevated);
-    border: 1px solid var(--border-hairline);
-  }
-
-  .tool-command {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--text-primary);
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-
-  .copy-cmd-btn {
-    flex-shrink: 0;
-    padding: 5px 12px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--border-hairline);
-    background-color: var(--bg-secondary);
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: color 0.2s var(--ease-apple), border-color 0.2s var(--ease-apple);
-  }
-
-  .copy-cmd-btn:hover {
-    color: var(--text-primary);
-    border-color: var(--border-strong);
   }
 
   .tool-footer {

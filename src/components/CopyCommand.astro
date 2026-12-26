@@ -1,0 +1,124 @@
+---
+interface Props {
+  command: string;
+  variant?: 'elevated' | 'secondary' | 'full';
+  showPrompt?: boolean;
+  ariaLabel?: string;
+}
+
+const {
+  command,
+  variant = 'secondary',
+  showPrompt = false,
+  ariaLabel = `Copy command ${command}`
+} = Astro.props;
+---
+
+<div class={`copy-cmd-bar copy-cmd-bar--${variant}`}>
+  <code class="copy-cmd-code">
+    {showPrompt && <span class="copy-cmd-prompt" aria-hidden="true">$ </span>}{command}
+  </code>
+  <button
+    type="button"
+    class="copy-cmd-btn"
+    data-copy-cmd={command}
+    aria-label={ariaLabel}
+  >
+    Copy
+  </button>
+</div>
+
+<script>
+  function initCopyCommandButtons() {
+    document.querySelectorAll<HTMLButtonElement>('.copy-cmd-btn').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = 'true';
+
+      const cmd = btn.dataset.copyCmd || '';
+      let timer: number | undefined;
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = 'Copied';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            btn.textContent = 'Copy';
+          }, 1800);
+        } catch {
+          btn.textContent = 'Copy';
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCopyCommandButtons);
+</script>
+
+<style is:global>
+  .copy-cmd-bar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px 10px 8px 16px;
+    border-radius: 12px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .copy-cmd-bar--elevated {
+    background-color: var(--bg-elevated);
+  }
+
+  .copy-cmd-bar--full {
+    display: flex;
+    width: 100%;
+    background-color: var(--bg-secondary);
+    padding: 8px 9px 8px 13px;
+    border-radius: 10px;
+  }
+
+  .copy-cmd-code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-primary);
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .copy-cmd-code::-webkit-scrollbar {
+    display: none;
+  }
+
+  .copy-cmd-prompt {
+    color: var(--accent-text);
+    user-select: none;
+  }
+
+  .copy-cmd-btn {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s var(--ease-apple), border-color 0.2s var(--ease-apple);
+  }
+
+  .copy-cmd-bar--elevated .copy-cmd-btn {
+    background-color: var(--bg-secondary);
+  }
+
+  .copy-cmd-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+</style>
